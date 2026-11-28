@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои расходы</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="header"><span class="brand-mark" aria-hidden="true">₸</span><div><p class="eyebrow">ЛИЧНЫЙ УЧЁТ</p><h1>Мои расходы</h1></div></header>
+    <section class="summary" aria-labelledby="month-heading">
+      <div><h2 id="month-heading">Итог за текущий месяц</h2><p id="month-name"></p></div>
+      <p id="month-total" class="total" aria-live="polite">0 ₸</p>
+    </section>
+    <p id="storage-error" class="error" role="alert" hidden></p>
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Добавить трату</h2>
+      <form id="expense-form" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="amount">Сумма, ₸</label><input id="amount" name="amount" type="text" inputmode="numeric" placeholder="Например, 5 000" required aria-describedby="amount-error"><p id="amount-error" class="error" aria-live="polite"></p></div>
+          <div class="field"><label for="category">Категория</label><select id="category" name="category" required aria-describedby="category-error"></select><p id="category-error" class="error" aria-live="polite"></p></div>
+          <div id="new-category-field" class="field full" hidden><label for="new-category">Новая категория</label><input id="new-category" type="text" placeholder="Например, Здоровье" aria-describedby="category-error"></div>
+          <div class="field"><label for="date">Дата</label><input id="date" name="date" type="date" required aria-describedby="date-error"><p id="date-error" class="error" aria-live="polite"></p></div>
+          <div class="field"><label for="comment">Комментарий <span class="optional">необязательно</span></label><input id="comment" name="comment" type="text" placeholder="На что потратили"></div>
+        </div>
+        <button class="primary" type="submit">Добавить трату <span aria-hidden="true">＋</span></button>
+        <p id="save-status" class="status" role="status"></p>
+      </form>
+    </section>
+    <section class="card expenses" aria-labelledby="list-heading">
+      <div class="section-heading"><h2 id="list-heading">Список трат</h2><span id="expense-count" class="muted"></span></div>
+      <div class="period" aria-label="Период трат">
+        <div class="range-fields"><div class="field"><label for="period-from">С</label><input id="period-from" type="date" aria-describedby="period-error"></div><div class="field"><label for="period-to">По</label><input id="period-to" type="date" aria-describedby="period-error"></div></div>
+        <div class="presets" aria-label="Быстрый выбор периода"><button type="button" data-period="1" aria-pressed="false">Сутки</button><button type="button" data-period="7" aria-pressed="false">7 дней</button><button type="button" data-period="14" aria-pressed="false">14 дней</button><button type="button" data-period="month" aria-pressed="false">Месяц</button><button type="button" data-period="all" aria-pressed="true">Все траты</button></div>
+        <p id="period-error" class="error" role="status"></p>
+      </div>
+      <div class="period-summary"><span>Итог за период</span><strong id="period-total" aria-live="polite">0 ₸</strong></div>
+      <p id="empty-state" class="empty">Пока нет трат</p>
+      <ul id="expense-list" class="expense-list"></ul>
+    </section>
+    <footer>Данные сохраняются только в этом браузере</footer>
+  </main>
+</body>
+</html>
