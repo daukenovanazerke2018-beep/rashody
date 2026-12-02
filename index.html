@@ -31,6 +31,13 @@
     </section>
     <section class="card" aria-labelledby="budget-heading">
       <div class="section-heading"><h2 id="budget-heading">Бюджет месяца</h2><span id="budget-month" class="muted"></span></div>
+      <dl class="budget-summary" aria-live="polite">
+        <div><dt>Общий бюджет</dt><dd id="budget-total">Бюджет не задан</dd></div>
+        <div><dt>Расходы месяца</dt><dd id="budget-spent">0 ₸</dd></div>
+        <div><dt>Осталось</dt><dd id="budget-remaining">—</dd></div>
+      </dl>
+      <p id="budget-warning" class="budget-limit error" role="status"></p>
+      <p class="muted">Общий бюджет — сумма лимитов. Расходы — по всем категориям.</p>
       <p class="muted">Лимиты задаются отдельно на каждый месяц и не переносятся.</p>
       <div id="budget-categories" class="budget-categories"></div>
     </section>

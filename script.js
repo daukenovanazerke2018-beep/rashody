@@ -109,6 +109,17 @@
     $(errorId).textContent = message;
   }
 
+  function renderBudgetSummary() {
+    const month = localDate().slice(0, 7);
+    const limits = budgets[month] || [];
+    const total = limits.reduce((sum, item) => sum + item.limit, 0);
+    const spent = expenses.filter((item) => item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
+    $("budget-total").textContent = limits.length ? money(total) : "Бюджет не задан";
+    $("budget-spent").textContent = money(spent);
+    $("budget-remaining").textContent = limits.length ? money(total - spent) : "—";
+    $("budget-warning").textContent = limits.length && spent > total ? `Перерасход месяца: ${money(spent - total)}` : "";
+  }
+
   function renderBudgets() {
     budgetMonth = localDate().slice(0, 7);
     $("budget-month").textContent = $("month-name").textContent;
@@ -200,6 +211,7 @@
         budgets = nextBudgets;
         $("storage-error").hidden = true;
         update();
+        renderBudgetSummary();
         status.textContent = removing ? "Лимит убран." : "Лимит сохранён.";
         if (removing) input.focus();
       }
@@ -276,6 +288,7 @@
     $("month-total").textContent = money(expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7)).reduce((sum, item) => sum + item.amount, 0));
     if (budgetMonth !== today.slice(0, 7)) renderBudgets();
     else budgetUpdates.forEach((update) => update());
+    renderBudgetSummary();
   }
 
   category.addEventListener("change", () => {
