@@ -15,6 +15,8 @@
   const to = $("period-to");
   let expenses = [];
   let categories = [...DEFAULT_CATEGORIES];
+  let budgets = {};
+  let budgetMonth = "";
   let activePeriod = "all";
   let currentDay = "";
   let storageBroken = false;
@@ -29,11 +31,11 @@
     return Number.isFinite(parsed.getTime()) && localDate(parsed) === value;
   }
 
-  function parseAmount(value) {
+  function parseAmount(value, allowZero = false) {
     const trimmed = value.trim();
     if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) return null;
     const result = Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
-    return Number.isSafeInteger(result) && result > 0 ? result : null;
+    return Number.isSafeInteger(result) && (allowZero ? result >= 0 : result > 0) ? result : null;
   }
 
   function money(value) {
@@ -64,6 +66,20 @@
         total += item.amount;
         if (!Number.isSafeInteger(total)) throw new Error("total");
       }
+      const loadedBudgets = saved.budgets === undefined ? {} : saved.budgets;
+      if (!loadedBudgets || typeof loadedBudgets !== "object" || Array.isArray(loadedBudgets)) throw new Error("budgets");
+      for (const [month, limits] of Object.entries(loadedBudgets)) {
+        if (!validDate(`${month}-01`) || !Array.isArray(limits)) throw new Error("budget-month");
+        const seen = new Set();
+        let limitTotal = 0;
+        for (const item of limits) {
+          if (!item || !loadedCategories.includes(item.category) || seen.has(item.category) || !Number.isSafeInteger(item.limit) || item.limit < 0) throw new Error("limit");
+          seen.add(item.category);
+          limitTotal += item.limit;
+          if (!Number.isSafeInteger(limitTotal)) throw new Error("limit-total");
+        }
+      }
+      budgets = loadedBudgets;
       categories = loadedCategories;
       expenses = saved.expenses.map(({ amount, category, date, comment }) => ({ amount, category, date, comment }));
     } catch {
@@ -90,6 +106,91 @@
   function fieldError(input, message, errorId) {
     input.setAttribute("aria-invalid", message ? "true" : "false");
     $(errorId).textContent = message;
+  }
+
+  function renderBudgets() {
+    budgetMonth = localDate().slice(0, 7);
+    $("budget-month").textContent = $("month-name").textContent;
+    const month = budgetMonth;
+    const container = $("budget-categories");
+    container.replaceChildren();
+    categories.forEach((name, index) => {
+      const editor = document.createElement("form");
+      editor.className = "budget-category";
+      editor.noValidate = true;
+      const heading = document.createElement("h3");
+      heading.id = `budget-category-${index}`;
+      heading.textContent = name;
+      editor.setAttribute("aria-labelledby", heading.id);
+      const saved = document.createElement("p");
+      saved.className = "budget-limit";
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.id = `budget-limit-${index}`;
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.placeholder = "Например, 15 000";
+      label.htmlFor = input.id;
+      label.textContent = "Лимит, ₸";
+      const error = document.createElement("p");
+      error.id = `budget-error-${index}`;
+      error.className = "error";
+      error.setAttribute("aria-live", "polite");
+      input.setAttribute("aria-describedby", error.id);
+      const actions = document.createElement("div");
+      actions.className = "budget-actions";
+      const save = document.createElement("button");
+      save.type = "submit";
+      save.textContent = "Сохранить лимит";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Убрать лимит";
+      const status = document.createElement("p");
+      status.className = "status";
+      status.setAttribute("role", "status");
+      function update() {
+        const entry = (budgets[month] || []).find((item) => item.category === name);
+        saved.textContent = entry ? `Лимит: ${money(entry.limit)}` : "Лимит не задан";
+        input.value = entry ? String(entry.limit).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
+        remove.hidden = !entry;
+      }
+      function changeLimit(removing) {
+        status.textContent = "";
+        if (month !== localDate().slice(0, 7)) {
+          refreshDay();
+          $("budget-categories").querySelector("input")?.focus();
+          return;
+        }
+        const value = removing ? null : parseAmount(input.value, true);
+        const next = (budgets[month] || []).filter((item) => item.category !== name);
+        let message = !removing && value === null ? "Введите целую сумму от нуля, например 15 000." : "";
+        if (!message && !removing) {
+          next.push({ category: name, limit: value });
+          if (!Number.isSafeInteger(next.reduce((sum, item) => sum + item.limit, 0))) message = "Общая сумма лимитов слишком велика для точного подсчёта.";
+        }
+        fieldError(input, message, error.id);
+        if (message) { input.focus(); return; }
+        if (storageBroken) { showStorageError("Сохранение недоступно: сначала восстановите доступ к данным и обновите страницу."); return; }
+        const nextBudgets = { ...budgets, [month]: next };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories, expenses, budgets: nextBudgets }));
+        } catch {
+          showStorageError("Не удалось сохранить лимит. Проверьте свободное место и разрешение на хранение данных. Введённое значение сохранено в поле.");
+          return;
+        }
+        budgets = nextBudgets;
+        $("storage-error").hidden = true;
+        update();
+        status.textContent = removing ? "Лимит убран." : "Лимит сохранён.";
+        if (removing) input.focus();
+      }
+      editor.addEventListener("submit", (event) => { event.preventDefault(); changeLimit(false); });
+      remove.addEventListener("click", () => changeLimit(true));
+      actions.append(save, remove);
+      editor.append(heading, saved, label, input, error, actions, status);
+      update();
+      container.append(editor);
+    });
   }
 
   function setPeriod(period) {
@@ -154,6 +255,7 @@
     currentDay = today;
     $("month-name").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
     $("month-total").textContent = money(expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7)).reduce((sum, item) => sum + item.amount, 0));
+    if (budgetMonth !== today.slice(0, 7)) renderBudgets();
   }
 
   category.addEventListener("change", () => {
@@ -188,13 +290,14 @@
     const nextCategories = isNew && !existing ? [...categories, selected] : [...categories];
     const nextExpenses = [...expenses, { amount: value, category: selected, date: date.value, comment: comment.value.trim() }];
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: nextCategories, expenses: nextExpenses }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: nextCategories, expenses: nextExpenses, budgets }));
     } catch {
       showStorageError("Не удалось сохранить трату. Проверьте свободное место и разрешение на хранение данных. Поля формы сохранены.");
       return;
     }
     categories = nextCategories;
     expenses = nextExpenses;
+    if (isNew && !existing) renderBudgets();
     $("storage-error").hidden = true;
     renderCategories(selected);
     $("new-category-field").hidden = true;
