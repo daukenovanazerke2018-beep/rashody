@@ -23,6 +23,8 @@
   let allBudgetCategories = false;
   let currentDay = "";
   let storageBroken = false;
+  let savedSnapshot = null;
+  let saving = false;
 
   function localDate(value = new Date()) {
     return `${String(value.getFullYear()).padStart(4, "0")}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
@@ -55,6 +57,7 @@
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      savedSnapshot = raw;
       if (raw === null) return;
       const saved = JSON.parse(raw);
       if (!saved || !Array.isArray(saved.categories) || !Array.isArray(saved.expenses)) throw new Error("storage");
@@ -88,6 +91,42 @@
     } catch {
       storageBroken = true;
       showStorageError("Не удалось прочитать сохранённые данные. Они не изменены. Проверьте доступ к хранилищу и обновите страницу.");
+    }
+  }
+
+  async function saveData(data, failureMessage) {
+    if (saving) return false;
+    if (storageBroken) {
+      showStorageError("Сохранение недоступно: сначала восстановите доступ к данным и обновите страницу.");
+      return false;
+    }
+    if (!navigator.locks) {
+      showStorageError("Безопасное сохранение недоступно. Откройте страницу в обновлённом браузере.");
+      return false;
+    }
+    saving = true;
+    const expected = savedSnapshot;
+    try {
+      // Проверка и запись выполняются вместе: другая вкладка не вклинится между ними.
+      return await navigator.locks.request(STORAGE_KEY, { ifAvailable: true }, (lock) => {
+        if (!lock) {
+          showStorageError("Другая вкладка сейчас сохраняет данные. Повторите сохранение. Введённые поля не очищены.");
+          return false;
+        }
+        if (localStorage.getItem(STORAGE_KEY) !== expected) {
+          showStorageError("Данные изменились в другой вкладке. Сохранение отменено. Обновите страницу и повторите ввод. Введённые поля пока не очищены.");
+          return false;
+        }
+        const serialized = JSON.stringify(data);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        savedSnapshot = serialized;
+        return true;
+      });
+    } catch {
+      showStorageError(failureMessage);
+      return false;
+    } finally {
+      saving = false;
     }
   }
 
@@ -222,7 +261,7 @@
         remove.hidden = !entry;
         updateTotals();
       }
-      function changeLimit(removing) {
+      async function changeLimit(removing) {
         status.textContent = "";
         if (month !== localDate().slice(0, 7)) {
           refreshDay();
@@ -238,14 +277,9 @@
         }
         fieldError(input, message, error.id);
         if (message) { input.focus(); return; }
-        if (storageBroken) { showStorageError("Сохранение недоступно: сначала восстановите доступ к данным и обновите страницу."); return; }
         const nextBudgets = { ...budgets, [month]: next };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories, expenses, budgets: nextBudgets }));
-        } catch {
-          showStorageError("Не удалось сохранить лимит. Проверьте свободное место и разрешение на хранение данных. Введённое значение сохранено в поле.");
-          return;
-        }
+        const saved = await saveData({ categories, expenses, budgets: nextBudgets }, "Не удалось сохранить лимит. Проверьте свободное место и разрешение на хранение данных. Введённое значение сохранено в поле.");
+        if (!saved) return;
         budgets = nextBudgets;
         $("storage-error").hidden = true;
         update();
@@ -379,7 +413,7 @@
     if (isNew) newCategory.focus();
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     $("save-status").textContent = "";
     const value = parseAmount(amount.value);
@@ -399,15 +433,10 @@
       (amountMessage ? amount : categoryMessage ? (isNew ? newCategory : category) : date).focus();
       return;
     }
-    if (storageBroken) { showStorageError("Сохранение недоступно: сначала восстановите доступ к данным и обновите страницу."); return; }
     const nextCategories = isNew && !existing ? [...categories, selected] : [...categories];
     const nextExpenses = [...expenses, { amount: value, category: selected, date: date.value, comment: comment.value.trim() }];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: nextCategories, expenses: nextExpenses, budgets }));
-    } catch {
-      showStorageError("Не удалось сохранить трату. Проверьте свободное место и разрешение на хранение данных. Поля формы сохранены.");
-      return;
-    }
+    const saved = await saveData({ categories: nextCategories, expenses: nextExpenses, budgets }, "Не удалось сохранить трату. Проверьте свободное место и разрешение на хранение данных. Поля формы сохранены.");
+    if (!saved) return;
     categories = nextCategories;
     expenses = nextExpenses;
     if (isNew && !existing) { renderBudgets(); renderCategoryFilters(); }
