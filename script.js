@@ -131,6 +131,9 @@
       const remaining = document.createElement("p");
       remaining.className = "budget-limit";
       remaining.setAttribute("aria-live", "polite");
+      const warning = document.createElement("p");
+      warning.className = "budget-limit error";
+      warning.setAttribute("role", "status");
       const label = document.createElement("label");
       const input = document.createElement("input");
       input.id = `budget-limit-${index}`;
@@ -160,6 +163,7 @@
         const total = expenses.filter((item) => item.category === name && item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
         spent.textContent = `Потрачено: ${money(total)}`;
         remaining.textContent = `Осталось: ${entry ? money(entry.limit - total) : "—"}`;
+        warning.textContent = entry && total > entry.limit ? `Перерасход: ${money(total - entry.limit)}` : "";
       }
       budgetUpdates.set(name, updateTotals);
       function update() {
@@ -202,7 +206,7 @@
       editor.addEventListener("submit", (event) => { event.preventDefault(); changeLimit(false); });
       remove.addEventListener("click", () => changeLimit(true));
       actions.append(save, remove);
-      editor.append(heading, saved, spent, remaining, label, input, error, actions, status);
+      editor.append(heading, saved, spent, remaining, warning, label, input, error, actions, status);
       update();
       container.append(editor);
     });
