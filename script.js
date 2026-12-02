@@ -162,12 +162,15 @@
   }
 
   function renderBudgets() {
-    budgetMonth = localDate().slice(0, 7);
-    const month = budgetMonth;
+    const month = localDate().slice(0, 7);
     const container = $("budget-categories");
-    container.replaceChildren();
-    budgetUpdates.clear();
+    if (budgetMonth !== month) {
+      container.replaceChildren();
+      budgetUpdates.clear();
+    }
+    budgetMonth = month;
     categories.forEach((name, index) => {
+      if (budgetUpdates.has(name)) return;
       const editor = document.createElement("form");
       editor.className = "budget-category";
       editor.noValidate = true;
