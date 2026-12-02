@@ -10,12 +10,30 @@
 <body>
   <main class="page">
     <header class="header"><span class="brand-mark" aria-hidden="true">₸</span><div><p class="eyebrow">ЛИЧНЫЙ УЧЁТ</p><h1>Мои расходы</h1></div></header>
-    <section class="summary" aria-labelledby="month-heading">
-      <div><h2 id="month-heading">Итог за текущий месяц</h2><p id="month-name"></p></div>
-      <p id="month-total" class="total" aria-live="polite">0 ₸</p>
-    </section>
     <p id="storage-error" class="error" role="alert" hidden></p>
-    <section class="card" aria-labelledby="form-heading">
+    <div class="dashboard">
+    <section class="card budget" aria-labelledby="budget-heading">
+      <h2 id="budget-heading">Бюджет месяца</h2>
+      <p id="month-name" class="muted"></p>
+      <p class="spent-label">Расходы месяца</p>
+      <p id="month-total" class="total" aria-live="polite">0 ₸</p>
+      <dl class="budget-summary" aria-live="polite">
+        <div><dt>Общий бюджет</dt><dd id="budget-total">Бюджет не задан</dd></div>
+        <div><dt>Осталось</dt><dd id="budget-remaining">—</dd></div>
+      </dl>
+      <p id="budget-warning" class="budget-limit error" role="status"></p>
+      <button id="toggle-budget" class="budget-toggle" type="button" aria-expanded="false" aria-controls="budget-details">По категориям</button>
+      <div id="budget-details">
+        <h3 class="categories-heading">По категориям</h3>
+        <div id="budget-categories" class="budget-categories"></div>
+        <button id="more-categories" type="button" aria-expanded="false" aria-controls="budget-categories" hidden></button>
+        <p class="muted budget-help">Общий бюджет — сумма лимитов. Расходы — по всем категориям. Лимиты задаются на каждый месяц отдельно.</p>
+      </div>
+    </section>
+    <section class="card expenses" aria-labelledby="list-heading">
+      <div class="section-heading list-heading"><div><h2 id="list-heading">Список трат</h2><span id="expense-count" class="muted"></span></div><button id="open-expense" class="primary" type="button" aria-expanded="false" aria-controls="expense-panel">Добавить трату <span aria-hidden="true">＋</span></button></div>
+<p id="save-status" class="status" role="status"></p>
+    <section id="expense-panel" class="expense-panel" aria-labelledby="form-heading" hidden>
       <h2 id="form-heading">Добавить трату</h2>
       <form id="expense-form" novalidate>
         <div class="form-grid">
@@ -26,24 +44,13 @@
           <div class="field"><label for="comment">Комментарий <span class="optional">необязательно</span></label><input id="comment" name="comment" type="text" placeholder="На что потратили"></div>
         </div>
         <button class="primary" type="submit">Добавить трату <span aria-hidden="true">＋</span></button>
-        <p id="save-status" class="status" role="status"></p>
+        <button id="cancel-expense" type="button">Отмена</button>
       </form>
     </section>
-    <section class="card" aria-labelledby="budget-heading">
-      <div class="section-heading"><h2 id="budget-heading">Бюджет месяца</h2><span id="budget-month" class="muted"></span></div>
-      <dl class="budget-summary" aria-live="polite">
-        <div><dt>Общий бюджет</dt><dd id="budget-total">Бюджет не задан</dd></div>
-        <div><dt>Расходы месяца</dt><dd id="budget-spent">0 ₸</dd></div>
-        <div><dt>Осталось</dt><dd id="budget-remaining">—</dd></div>
-      </dl>
-      <p id="budget-warning" class="budget-limit error" role="status"></p>
-      <p class="muted">Общий бюджет — сумма лимитов. Расходы — по всем категориям.</p>
-      <p class="muted">Лимиты задаются отдельно на каждый месяц и не переносятся.</p>
-      <div id="budget-categories" class="budget-categories"></div>
-    </section>
-    <section class="card expenses" aria-labelledby="list-heading">
-      <div class="section-heading"><h2 id="list-heading">Список трат</h2><span id="expense-count" class="muted"></span></div>
-      <div class="period" aria-label="Период трат">
+
+<div id="category-filters" class="category-filters" role="group" aria-label="Категории трат"></div>
+<button id="toggle-period" class="period-toggle" type="button" aria-expanded="false" aria-controls="period-panel">Период: <span id="period-label">Все даты</span></button>
+      <div id="period-panel" class="period" aria-label="Период трат" hidden>
         <div class="range-fields"><div class="field"><label for="period-from">С</label><input id="period-from" type="date" aria-describedby="period-error"></div><div class="field"><label for="period-to">По</label><input id="period-to" type="date" aria-describedby="period-error"></div></div>
         <div class="presets" aria-label="Быстрый выбор периода"><button type="button" data-period="1" aria-pressed="false">Сутки</button><button type="button" data-period="7" aria-pressed="false">7 дней</button><button type="button" data-period="14" aria-pressed="false">14 дней</button><button type="button" data-period="month" aria-pressed="false">Месяц</button><button type="button" data-period="all" aria-pressed="true">Все траты</button></div>
         <p id="period-error" class="error" role="status"></p>
@@ -52,6 +59,7 @@
       <p id="empty-state" class="empty">Пока нет трат</p>
       <ul id="expense-list" class="expense-list"></ul>
     </section>
+    </div>
     <footer>Данные сохраняются только в этом браузере</footer>
   </main>
 </body>

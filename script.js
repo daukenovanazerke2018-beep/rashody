@@ -19,6 +19,8 @@
   let budgetMonth = "";
   const budgetUpdates = new Map();
   let activePeriod = "all";
+  let activeCategory = null;
+  let allBudgetCategories = false;
   let currentDay = "";
   let storageBroken = false;
 
@@ -115,14 +117,13 @@
     const total = limits.reduce((sum, item) => sum + item.limit, 0);
     const spent = expenses.filter((item) => item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
     $("budget-total").textContent = limits.length ? money(total) : "Бюджет не задан";
-    $("budget-spent").textContent = money(spent);
+    $("month-total").textContent = money(spent);
     $("budget-remaining").textContent = limits.length ? money(total - spent) : "—";
     $("budget-warning").textContent = limits.length && spent > total ? `Перерасход месяца: ${money(spent - total)}` : "";
   }
 
   function renderBudgets() {
     budgetMonth = localDate().slice(0, 7);
-    $("budget-month").textContent = $("month-name").textContent;
     const month = budgetMonth;
     const container = $("budget-categories");
     container.replaceChildren();
@@ -131,6 +132,35 @@
       const editor = document.createElement("form");
       editor.className = "budget-category";
       editor.noValidate = true;
+      const top = document.createElement("div");
+      top.className = "budget-category-heading";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Изменить";
+      edit.setAttribute("aria-label", `Изменить лимит: ${name}`);
+      edit.setAttribute("aria-expanded", "false");
+      edit.setAttribute("aria-controls", `budget-editor-${index}`);
+      const fields = document.createElement("div");
+      fields.id = `budget-editor-${index}`;
+      fields.className = "budget-editor";
+      fields.hidden = true;
+      function closeEditor() {
+        fields.hidden = true;
+        edit.setAttribute("aria-expanded", "false");
+        edit.focus();
+      }
+      edit.addEventListener("click", () => {
+        if (!fields.hidden) {
+          update();
+          fieldError(input, "", error.id);
+          closeEditor();
+          return;
+        }
+        fields.hidden = false;
+        edit.setAttribute("aria-expanded", "true");
+        status.textContent = "";
+        input.focus();
+      });
       const heading = document.createElement("h3");
       heading.id = `budget-category-${index}`;
       heading.textContent = name;
@@ -166,6 +196,14 @@
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Убрать лимит";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Отмена";
+      cancel.addEventListener("click", () => {
+        update();
+        fieldError(input, "", error.id);
+        closeEditor();
+      });
       const status = document.createElement("p");
       status.className = "status";
       status.setAttribute("role", "status");
@@ -188,7 +226,7 @@
         status.textContent = "";
         if (month !== localDate().slice(0, 7)) {
           refreshDay();
-          $("budget-categories").querySelector("input")?.focus();
+          $("budget-categories").querySelector("button")?.focus();
           return;
         }
         const value = removing ? null : parseAmount(input.value, true);
@@ -213,15 +251,56 @@
         update();
         renderBudgetSummary();
         status.textContent = removing ? "Лимит убран." : "Лимит сохранён.";
-        if (removing) input.focus();
+        closeEditor();
       }
       editor.addEventListener("submit", (event) => { event.preventDefault(); changeLimit(false); });
       remove.addEventListener("click", () => changeLimit(true));
-      actions.append(save, remove);
-      editor.append(heading, saved, spent, remaining, warning, label, input, error, actions, status);
+      actions.append(save, remove, cancel);
+      top.append(heading, edit);
+      fields.append(label, input, error, actions);
+      editor.append(top, saved, spent, remaining, warning, fields, status);
       update();
       container.append(editor);
     });
+    updateBudgetVisibility();
+  }
+
+  function updateBudgetVisibility() {
+    [...$("budget-categories").children].forEach((row, index) => { row.hidden = index >= 3 && !allBudgetCategories; });
+    const more = $("more-categories");
+    more.hidden = categories.length <= 3;
+    more.textContent = allBudgetCategories ? "Свернуть" : `Ещё ${categories.length - 3}`;
+    more.setAttribute("aria-expanded", String(allBudgetCategories));
+  }
+
+  function renderCategoryFilters() {
+    const container = $("category-filters");
+    container.replaceChildren();
+    [null, ...categories].forEach((name) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = name === null ? "Все" : name;
+      button.setAttribute("aria-pressed", String(name === activeCategory));
+      button.addEventListener("click", () => {
+        activeCategory = name;
+        [...container.children].forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        renderList();
+      });
+      container.append(button);
+    });
+  }
+
+  function closeExpense(resetFields = true) {
+    $("expense-panel").hidden = true;
+    $("open-expense").setAttribute("aria-expanded", "false");
+    if (resetFields) {
+      form.reset();
+      date.value = localDate();
+    }
+    $("new-category-field").hidden = true;
+    [[amount, "amount-error"], [category, "category-error"], [date, "date-error"]].forEach(([input, id]) => fieldError(input, "", id));
+    newCategory.setAttribute("aria-invalid", "false");
+    $("open-expense").focus();
   }
 
   function setPeriod(period) {
@@ -250,11 +329,12 @@
     $("period-error").textContent = invalid ? "Укажите верный период: дата «С» не позже даты «По»." : "";
     from.setAttribute("aria-invalid", String(Boolean(invalid)));
     to.setAttribute("aria-invalid", String(Boolean(invalid)));
-    const visible = invalid ? [] : expenses.map((item, index) => ({ ...item, index })).filter((item) => (!from.value || item.date >= from.value) && (!to.value || item.date <= to.value)).sort((a, b) => b.date.localeCompare(a.date) || b.index - a.index);
+    $("period-label").textContent = invalid ? "Проверьте даты" : !from.value && !to.value ? "Все даты" : `${from.value ? from.value.split("-").reverse().join(".") : "начала"} — ${to.value ? to.value.split("-").reverse().join(".") : "без конца"}`;
+    const visible = invalid ? [] : expenses.map((item, index) => ({ ...item, index })).filter((item) => (activeCategory === null || item.category === activeCategory) && (!from.value || item.date >= from.value) && (!to.value || item.date <= to.value)).sort((a, b) => b.date.localeCompare(a.date) || b.index - a.index);
     $("period-total").textContent = invalid ? "—" : money(visible.reduce((sum, item) => sum + item.amount, 0));
     $("expense-count").textContent = `Записей: ${visible.length}`;
     $("empty-state").hidden = visible.length > 0 || Boolean(invalid);
-    $("empty-state").textContent = expenses.length === 0 ? "Пока нет трат" : "За этот период трат нет";
+    $("empty-state").textContent = expenses.length === 0 ? "Пока нет трат" : "Нет трат по выбранным фильтрам";
     const list = $("expense-list");
     list.replaceChildren();
     for (const item of visible) {
@@ -330,7 +410,7 @@
     }
     categories = nextCategories;
     expenses = nextExpenses;
-    if (isNew && !existing) renderBudgets();
+    if (isNew && !existing) { renderBudgets(); renderCategoryFilters(); }
     $("storage-error").hidden = true;
     renderCategories(selected);
     $("new-category-field").hidden = true;
@@ -340,7 +420,7 @@
     renderMonth();
     renderList();
     $("save-status").textContent = "Трата сохранена.";
-    amount.focus();
+    closeExpense(false);
   });
 
   document.querySelectorAll("[data-period]").forEach((button) => button.addEventListener("click", () => setPeriod(button.dataset.period)));
@@ -357,9 +437,32 @@
     if (activePeriod !== "custom") setPeriod(activePeriod);
   }
 
+  $("open-expense").addEventListener("click", () => {
+    if (!$("expense-panel").hidden) { closeExpense(); return; }
+    $("expense-panel").hidden = false;
+    $("open-expense").setAttribute("aria-expanded", "true");
+    $("save-status").textContent = "";
+    amount.focus();
+  });
+  $("cancel-expense").addEventListener("click", closeExpense);
+  $("toggle-period").addEventListener("click", () => {
+    const panel = $("period-panel");
+    panel.hidden = !panel.hidden;
+    $("toggle-period").setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  $("toggle-budget").addEventListener("click", () => {
+    const button = $("toggle-budget");
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+  });
+  $("more-categories").addEventListener("click", () => {
+    allBudgetCategories = !allBudgetCategories;
+    updateBudgetVisibility();
+  });
+
   load();
   date.value = localDate();
   renderCategories();
+  renderCategoryFilters();
   renderMonth();
   renderList();
   window.addEventListener("focus", refreshDay);
