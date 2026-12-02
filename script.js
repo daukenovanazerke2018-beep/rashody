@@ -17,6 +17,7 @@
   let categories = [...DEFAULT_CATEGORIES];
   let budgets = {};
   let budgetMonth = "";
+  const budgetUpdates = new Map();
   let activePeriod = "all";
   let currentDay = "";
   let storageBroken = false;
@@ -114,6 +115,7 @@
     const month = budgetMonth;
     const container = $("budget-categories");
     container.replaceChildren();
+    budgetUpdates.clear();
     categories.forEach((name, index) => {
       const editor = document.createElement("form");
       editor.className = "budget-category";
@@ -124,6 +126,11 @@
       editor.setAttribute("aria-labelledby", heading.id);
       const saved = document.createElement("p");
       saved.className = "budget-limit";
+      const spent = document.createElement("p");
+      spent.className = "budget-limit";
+      const remaining = document.createElement("p");
+      remaining.className = "budget-limit";
+      remaining.setAttribute("aria-live", "polite");
       const label = document.createElement("label");
       const input = document.createElement("input");
       input.id = `budget-limit-${index}`;
@@ -148,11 +155,19 @@
       const status = document.createElement("p");
       status.className = "status";
       status.setAttribute("role", "status");
+      function updateTotals() {
+        const entry = (budgets[month] || []).find((item) => item.category === name);
+        const total = expenses.filter((item) => item.category === name && item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
+        spent.textContent = `Потрачено: ${money(total)}`;
+        remaining.textContent = `Осталось: ${entry ? money(entry.limit - total) : "—"}`;
+      }
+      budgetUpdates.set(name, updateTotals);
       function update() {
         const entry = (budgets[month] || []).find((item) => item.category === name);
         saved.textContent = entry ? `Лимит: ${money(entry.limit)}` : "Лимит не задан";
         input.value = entry ? String(entry.limit).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
         remove.hidden = !entry;
+        updateTotals();
       }
       function changeLimit(removing) {
         status.textContent = "";
@@ -187,7 +202,7 @@
       editor.addEventListener("submit", (event) => { event.preventDefault(); changeLimit(false); });
       remove.addEventListener("click", () => changeLimit(true));
       actions.append(save, remove);
-      editor.append(heading, saved, label, input, error, actions, status);
+      editor.append(heading, saved, spent, remaining, label, input, error, actions, status);
       update();
       container.append(editor);
     });
@@ -256,6 +271,7 @@
     $("month-name").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
     $("month-total").textContent = money(expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7)).reduce((sum, item) => sum + item.amount, 0));
     if (budgetMonth !== today.slice(0, 7)) renderBudgets();
+    else budgetUpdates.forEach((update) => update());
   }
 
   category.addEventListener("change", () => {
