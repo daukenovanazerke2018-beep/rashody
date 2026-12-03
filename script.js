@@ -412,7 +412,20 @@
   function renderReport(today) {
     const monthlyExpenses = expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7));
     $("report-month").textContent = $("month-name").textContent;
-    $("report-total").textContent = money(monthlyExpenses.reduce((sum, item) => sum + item.amount, 0));
+    const currentTotal = monthlyExpenses.reduce((sum, item) => sum + item.amount, 0);
+    $("report-total").textContent = money(currentTotal);
+    const previousDate = new Date(`${today.slice(0, 7)}-01T12:00:00`);
+    previousDate.setMonth(previousDate.getMonth() - 1);
+    const previousMonth = localDate(previousDate).slice(0, 7);
+    const previousExpenses = expenses.filter((item) => item.date.slice(0, 7) === previousMonth);
+    const previousTotal = previousExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const previousName = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(previousDate);
+    $("report-previous").textContent = `Прошлый месяц: ${previousName}${previousExpenses.length ? ` — ${money(previousTotal)}` : ""}`;
+    const difference = currentTotal - previousTotal;
+    $("report-difference").textContent = !previousExpenses.length
+      ? "В прошлом месяце нет трат для сравнения"
+      : difference > 0 ? `Больше на ${money(difference)}`
+      : difference < 0 ? `Меньше на ${money(-difference)}` : "Столько же";
     const totals = new Map();
     monthlyExpenses.forEach((item) => totals.set(item.category, (totals.get(item.category) || 0) + item.amount));
     const leading = [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru")).slice(0, 3);
