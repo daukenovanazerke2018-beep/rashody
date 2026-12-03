@@ -317,14 +317,25 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = name === null ? "Все" : categoryKey(name) === "все" ? `Категория «${name}»` : name;
+      button.title = button.textContent;
       button.setAttribute("aria-pressed", String(name === activeCategory));
       button.addEventListener("click", () => {
         activeCategory = name;
         [...container.children].forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        showSelectedCategoryName();
         renderList();
       });
       container.append(button);
     });
+    showSelectedCategoryName();
+  }
+
+  function showSelectedCategoryName() {
+    const button = $("category-filters").querySelector('[aria-pressed="true"]');
+    const fullName = $("selected-category-name");
+    const truncated = activeCategory !== null && button && button.scrollWidth > button.clientWidth;
+    fullName.hidden = !truncated;
+    fullName.textContent = truncated ? `Категория: ${activeCategory}` : "";
   }
 
   function closeExpense(resetFields = true) {
@@ -498,6 +509,7 @@
   renderMonth();
   renderList();
   window.addEventListener("focus", refreshDay);
+  window.addEventListener("resize", showSelectedCategoryName);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDay(); });
   setInterval(refreshDay, 30000);
 })();
