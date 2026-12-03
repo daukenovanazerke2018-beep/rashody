@@ -74,6 +74,13 @@
         <p id="report-difference" class="budget-limit"></p>
         <p class="muted">Сравнение с полным прошлым месяцем</p>
       </div>
+      <button id="copy-report" type="button">Скопировать отчёт</button>
+      <p id="copy-report-status" class="status" role="status"></p>
+      <div id="report-copy-fallback" class="report-copy-fallback" hidden>
+        <label for="report-copy-text">Текст отчёта</label>
+        <p id="report-copy-help" class="muted">Выделите текст и скопируйте его вручную.</p>
+        <textarea id="report-copy-text" rows="10" readonly aria-describedby="report-copy-help"></textarea>
+      </div>
     </section>
     <footer>Данные сохраняются только в этом браузере</footer>
   </main>

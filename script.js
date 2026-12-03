@@ -25,6 +25,7 @@
   let storageBroken = false;
   let savedSnapshot = null;
   let saving = false;
+  let reportText = "";
 
   function localDate(value = new Date()) {
     return `${String(value.getFullYear()).padStart(4, "0")}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
@@ -445,6 +446,43 @@
       row.append(content);
       list.append(row);
     });
+    const nextReportText = [
+      `Отчёт за месяц: ${$("report-month").textContent}`,
+      `Итог: ${money(currentTotal)}`,
+      ...(leading.length
+        ? ["Самые затратные категории:", ...leading.map(([name, total], index) => `${index + 1}. ${name} — ${money(total)}`)]
+        : ["В этом месяце пока нет трат"]),
+      $("report-previous").textContent,
+      $("report-difference").textContent,
+      "Сравнение с полным прошлым месяцем."
+    ].join("\n");
+    if (nextReportText !== reportText) $("copy-report-status").textContent = "";
+    reportText = nextReportText;
+    $("report-copy-text").value = reportText;
+  }
+
+  async function copyReport() {
+    const button = $("copy-report");
+    if (button.disabled) return;
+    refreshDay();
+    const text = reportText;
+    button.disabled = true;
+    $("copy-report-status").textContent = "";
+    $("report-copy-fallback").hidden = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      $("copy-report-status").textContent = text === reportText
+        ? "Отчёт скопирован"
+        : "Отчёт изменился. Скопируйте его ещё раз.";
+    } catch {
+      $("copy-report-status").textContent = "Не удалось скопировать автоматически. Скопируйте текст вручную.";
+      $("report-copy-text").value = reportText;
+      $("report-copy-fallback").hidden = false;
+      $("report-copy-text").focus();
+      $("report-copy-text").select();
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function renderMonth() {
@@ -540,6 +578,8 @@
     allBudgetCategories = !allBudgetCategories;
     updateBudgetVisibility();
   });
+
+  $("copy-report").addEventListener("click", copyReport);
 
   load();
   date.value = localDate();
