@@ -316,7 +316,7 @@
     [null, ...categories].forEach((name) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = name === null ? "Все" : name;
+      button.textContent = name === null ? "Все" : categoryKey(name) === "все" ? `Категория «${name}»` : name;
       button.setAttribute("aria-pressed", String(name === activeCategory));
       button.addEventListener("click", () => {
         activeCategory = name;
