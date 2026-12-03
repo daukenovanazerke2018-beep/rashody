@@ -89,6 +89,13 @@ footer { color: #7b877c; text-align: center; font-size: 11px; padding: 7px 0 16p
 #cancel-expense { margin-top: 12px; }
 .expense-amount { max-width: 100%; }
 footer { margin-top: 24px; }
+.month-report { margin-top: 24px; }
+.month-report h2 { margin-bottom: 8px; }
+.report-categories { margin: 0; padding-left: 24px; }
+.report-categories li { padding: 6px 0; overflow-wrap: anywhere; }
+.report-category { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.report-category span { min-width: 0; }
+.report-category strong { overflow-wrap: anywhere; }
 @media (max-width: 959px) {
   .page { max-width: 740px; }
   .dashboard { grid-template-columns: minmax(0, 1fr); gap: 16px; }

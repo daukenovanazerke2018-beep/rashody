@@ -409,11 +409,37 @@
     }
   }
 
+  function renderReport(today) {
+    const monthlyExpenses = expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7));
+    $("report-month").textContent = $("month-name").textContent;
+    $("report-total").textContent = money(monthlyExpenses.reduce((sum, item) => sum + item.amount, 0));
+    const totals = new Map();
+    monthlyExpenses.forEach((item) => totals.set(item.category, (totals.get(item.category) || 0) + item.amount));
+    const leading = [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru")).slice(0, 3);
+    const list = $("report-categories");
+    list.replaceChildren();
+    list.hidden = leading.length === 0;
+    $("report-empty").hidden = leading.length > 0;
+    leading.forEach(([name, total]) => {
+      const row = document.createElement("li");
+      const content = document.createElement("div");
+      content.className = "report-category";
+      const label = document.createElement("span");
+      label.textContent = name;
+      const value = document.createElement("strong");
+      value.textContent = money(total);
+      content.append(label, value);
+      row.append(content);
+      list.append(row);
+    });
+  }
+
   function renderMonth() {
     const today = localDate();
     currentDay = today;
     $("month-name").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
     $("month-total").textContent = money(expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7)).reduce((sum, item) => sum + item.amount, 0));
+    renderReport(today);
     if (budgetMonth !== today.slice(0, 7)) renderBudgets();
     else budgetUpdates.forEach((update) => update());
     renderBudgetSummary();
