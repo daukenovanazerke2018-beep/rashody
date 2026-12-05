@@ -18,6 +18,7 @@
   let budgets = {};
   let recurringTemplates = [];
   let recurringPayments = [];
+  let editingRecurringId = null;
   let budgetMonth = "";
   const budgetUpdates = new Map();
   let activePeriod = "all";
@@ -223,6 +224,8 @@
       status.className = !payment && overdue ? "recurring-payment-status error" : "recurring-payment-status";
       status.textContent = payment ? "Оплачен" : overdue ? "Просрочен" : "К оплате";
       row.append(name, amount, details, date, status);
+      const actions = document.createElement("div");
+      actions.className = "budget-actions recurring-actions";
       if (!payment) {
         const pay = document.createElement("button");
         pay.type = "button";
@@ -230,8 +233,23 @@
         pay.textContent = "Оплачено";
         pay.setAttribute("aria-label", `Оплачено: ${item.name}`);
         pay.addEventListener("click", () => payRecurring(template.id, month, pay));
-        row.append(pay);
+        actions.append(pay);
       }
+      const edit = document.createElement("button");
+      edit.id = `edit-recurring-${template.id}`;
+      edit.type = "button";
+      edit.textContent = "Изменить";
+      edit.setAttribute("aria-label", `Изменить шаблон: ${template.name}`);
+      edit.setAttribute("aria-controls", "recurring-panel");
+      edit.setAttribute("aria-expanded", String(editingRecurringId === template.id));
+      edit.addEventListener("click", () => editRecurring(template.id));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Удалить";
+      remove.setAttribute("aria-label", `Удалить шаблон: ${template.name}`);
+      remove.addEventListener("click", () => deleteRecurring(template.id));
+      actions.append(edit, remove);
+      row.append(actions);
       list.append(row);
     });
   }
@@ -275,21 +293,61 @@
   }
 
   function closeRecurring() {
+    const returnButton = $("edit-recurring-" + editingRecurringId);
+    editingRecurringId = null;
     $("recurring-panel").hidden = true;
     $("open-recurring").setAttribute("aria-expanded", "false");
     $("recurring-form").reset();
+    $("recurring-form-heading").textContent = "Добавить платёж";
+    $("recurring-edit-help").hidden = true;
     ["name", "amount", "category", "day"].forEach((name) => fieldError($("recurring-" + name), "", "recurring-" + name + "-error"));
-    $("open-recurring").focus();
+    if (returnButton) returnButton.setAttribute("aria-expanded", "false");
+    (returnButton || $("open-recurring")).focus();
+  }
+
+  function editRecurring(id) {
+    if (saving) return;
+    const template = recurringTemplates.find((item) => item.id === id);
+    if (!template) return;
+    closeRecurring();
+    editingRecurringId = id;
+    $("recurring-panel").hidden = false;
+    $("open-recurring").setAttribute("aria-expanded", "true");
+    $("edit-recurring-" + id).setAttribute("aria-expanded", "true");
+    $("recurring-form-heading").textContent = "Изменить платёж";
+    $("recurring-edit-help").textContent = recurringPayments.some((item) => item.templateId === id && item.month === localDate().slice(0, 7))
+      ? "Этот месяц оплачен. Изменения действуют со следующего месяца."
+      : "Изменения действуют для неоплаченного платежа и будущих месяцев.";
+    $("recurring-edit-help").hidden = false;
+    for (const field of ["name", "amount", "category", "day"]) $("recurring-" + field).value = String(template[field]);
+    $("recurring-status").textContent = "";
+    $("recurring-name").focus();
+  }
+
+  async function deleteRecurring(id) {
+    if (saving) return;
+    const template = recurringTemplates.find((item) => item.id === id);
+    if (!template || !window.confirm(`Удалить шаблон «${template.name}»? Уже записанные траты останутся.`)) return;
+    const nextTemplates = recurringTemplates.filter((item) => item.id !== id);
+    const saved = await saveData({ categories, expenses, budgets, recurringTemplates: nextTemplates }, "Не удалось удалить шаблон. Прежние данные сохранены. Повторите попытку.");
+    if (!saved) return;
+    recurringTemplates = nextTemplates;
+    $("storage-error").hidden = true;
+    renderRecurring();
+    if (editingRecurringId === id) closeRecurring();
+    else $("open-recurring").focus();
+    $("recurring-status").textContent = `Шаблон «${template.name}» удалён. Записанные траты сохранены.`;
   }
 
   $("open-recurring").addEventListener("click", () => {
+    if (saving) return;
     if (!$("recurring-panel").hidden) { closeRecurring(); return; }
     $("recurring-panel").hidden = false;
     $("open-recurring").setAttribute("aria-expanded", "true");
     $("recurring-status").textContent = "";
     $("recurring-name").focus();
   });
-  $("cancel-recurring").addEventListener("click", closeRecurring);
+  $("cancel-recurring").addEventListener("click", () => { if (!saving) closeRecurring(); });
   $("recurring-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (saving) return;
@@ -308,7 +366,10 @@
     errors.forEach(([name, message]) => fieldError($("recurring-" + name), message, "recurring-" + name + "-error"));
     const invalid = errors.find(([, message]) => message);
     if (invalid) { $("recurring-" + invalid[0]).focus(); return; }
-    const nextTemplates = [...recurringTemplates, { id: crypto.randomUUID(), name, amount, category, day, startMonth: localDate().slice(0, 7) }];
+    const editedId = editingRecurringId;
+    const nextTemplates = editedId === null
+      ? [...recurringTemplates, { id: crypto.randomUUID(), name, amount, category, day, startMonth: localDate().slice(0, 7) }]
+      : recurringTemplates.map((item) => item.id === editedId ? { ...item, name, amount, category, day } : item);
     $("save-recurring").disabled = true;
     const saved = await saveData({ categories, expenses, budgets, recurringTemplates: nextTemplates }, "Не удалось сохранить платёж. Проверьте свободное место и разрешение на хранение данных. Поля формы сохранены.");
     $("save-recurring").disabled = false;
@@ -317,7 +378,7 @@
     $("storage-error").hidden = true;
     renderRecurring();
     closeRecurring();
-    $("recurring-status").textContent = "Платёж сохранён.";
+    $("recurring-status").textContent = editedId === null ? "Платёж сохранён." : "Шаблон изменён.";
   });
 
   function fieldError(input, message, errorId) {
