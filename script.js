@@ -310,6 +310,11 @@
     if (saving) return;
     const template = recurringTemplates.find((item) => item.id === id);
     if (!template) return;
+    if (editingRecurringId === id) { $("recurring-name").focus(); return; }
+    const editedTemplate = recurringTemplates.find((item) => item.id === editingRecurringId);
+    const hasChanges = editedTemplate && ["name", "amount", "category", "day"].some((field) =>
+      $("recurring-" + field).value !== String(editedTemplate[field]));
+    if (hasChanges && !window.confirm("Отменить несохранённые изменения и открыть другой платёж? Нажмите «Отмена», чтобы остаться в форме и сохранить ввод.")) return;
     closeRecurring();
     editingRecurringId = id;
     $("recurring-panel").hidden = false;
