@@ -16,6 +16,7 @@
   let expenses = [];
   let categories = [...DEFAULT_CATEGORIES];
   let budgets = {};
+  let recurringTemplates = [];
   let budgetMonth = "";
   const budgetUpdates = new Map();
   let activePeriod = "all";
@@ -86,6 +87,14 @@
           if (!Number.isSafeInteger(limitTotal)) throw new Error("limit-total");
         }
       }
+      const loadedTemplates = saved.recurringTemplates === undefined ? [] : saved.recurringTemplates;
+      if (!Array.isArray(loadedTemplates)) throw new Error("recurring");
+      const templateIds = new Set();
+      for (const item of loadedTemplates) {
+        if (!item || typeof item.id !== "string" || !item.id.trim() || templateIds.has(item.id) || typeof item.name !== "string" || !item.name.trim() || !Number.isSafeInteger(item.amount) || item.amount <= 0 || !loadedCategories.includes(item.category) || !Number.isInteger(item.day) || item.day < 1 || item.day > 28 || typeof item.startMonth !== "string" || !validDate(`${item.startMonth}-01`)) throw new Error("recurring-template");
+        templateIds.add(item.id);
+      }
+      recurringTemplates = loadedTemplates.map(({ id, name, amount, category, day, startMonth }) => ({ id, name, amount, category, day, startMonth }));
       budgets = loadedBudgets;
       categories = loadedCategories;
       expenses = saved.expenses.map(({ amount, category, date, comment }) => ({ amount, category, date, comment }));
@@ -118,7 +127,7 @@
           showStorageError("Данные изменились в другой вкладке. Сохранение отменено. Обновите страницу и повторите ввод. Введённые поля пока не очищены.");
           return false;
         }
-        const serialized = JSON.stringify(data);
+        const serialized = JSON.stringify({ recurringTemplates, ...data });
         localStorage.setItem(STORAGE_KEY, serialized);
         savedSnapshot = serialized;
         return true;
@@ -144,7 +153,88 @@
     addOption.value = NEW_CATEGORY;
     addOption.textContent = "Добавить категорию";
     category.append(addOption);
+    renderRecurringCategories();
   }
+
+  function renderRecurringCategories() {
+    const select = $("recurring-category");
+    const selected = select.value;
+    select.replaceChildren();
+    categories.forEach((name) => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.append(option);
+    });
+    if (categories.includes(selected)) select.value = selected;
+  }
+
+  function renderRecurring() {
+    $("recurring-empty").hidden = recurringTemplates.length > 0;
+    const list = $("recurring-list");
+    list.replaceChildren();
+    recurringTemplates.forEach((item) => {
+      const row = document.createElement("li");
+      row.className = "expense";
+      const name = document.createElement("span");
+      name.className = "expense-category";
+      name.textContent = item.name;
+      const amount = document.createElement("span");
+      amount.className = "expense-amount";
+      amount.textContent = money(item.amount);
+      const details = document.createElement("span");
+      details.className = "expense-comment";
+      details.textContent = `${item.category} · ${item.day} число`;
+      row.append(name, amount, details);
+      list.append(row);
+    });
+  }
+
+  function closeRecurring() {
+    $("recurring-panel").hidden = true;
+    $("open-recurring").setAttribute("aria-expanded", "false");
+    $("recurring-form").reset();
+    ["name", "amount", "category", "day"].forEach((name) => fieldError($("recurring-" + name), "", "recurring-" + name + "-error"));
+    $("open-recurring").focus();
+  }
+
+  $("open-recurring").addEventListener("click", () => {
+    if (!$("recurring-panel").hidden) { closeRecurring(); return; }
+    $("recurring-panel").hidden = false;
+    $("open-recurring").setAttribute("aria-expanded", "true");
+    $("recurring-status").textContent = "";
+    $("recurring-name").focus();
+  });
+  $("cancel-recurring").addEventListener("click", closeRecurring);
+  $("recurring-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (saving) return;
+    $("recurring-status").textContent = "";
+    const name = $("recurring-name").value.trim();
+    const amount = parseAmount($("recurring-amount").value);
+    const category = $("recurring-category").value;
+    const dayText = $("recurring-day").value.trim();
+    const day = /^\d+$/.test(dayText) ? Number(dayText) : NaN;
+    const errors = [
+      ["name", name ? "" : "Введите название платежа."],
+      ["amount", amount === null ? "Введите целую сумму больше нуля, например 5 000." : ""],
+      ["category", categories.includes(category) ? "" : "Выберите категорию."],
+      ["day", Number.isInteger(day) && day >= 1 && day <= 28 ? "" : "Введите целый день от 1 до 28."]
+    ];
+    errors.forEach(([name, message]) => fieldError($("recurring-" + name), message, "recurring-" + name + "-error"));
+    const invalid = errors.find(([, message]) => message);
+    if (invalid) { $("recurring-" + invalid[0]).focus(); return; }
+    const nextTemplates = [...recurringTemplates, { id: crypto.randomUUID(), name, amount, category, day, startMonth: localDate().slice(0, 7) }];
+    $("save-recurring").disabled = true;
+    const saved = await saveData({ categories, expenses, budgets, recurringTemplates: nextTemplates }, "Не удалось сохранить платёж. Проверьте свободное место и разрешение на хранение данных. Поля формы сохранены.");
+    $("save-recurring").disabled = false;
+    if (!saved) return;
+    recurringTemplates = nextTemplates;
+    $("storage-error").hidden = true;
+    renderRecurring();
+    closeRecurring();
+    $("recurring-status").textContent = "Платёж сохранён.";
+  });
 
   function fieldError(input, message, errorId) {
     input.setAttribute("aria-invalid", message ? "true" : "false");
@@ -584,6 +674,7 @@
   load();
   date.value = localDate();
   renderCategories();
+  renderRecurring();
   renderCategoryFilters();
   renderMonth();
   renderList();

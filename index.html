@@ -61,6 +61,23 @@
       <ul id="expense-list" class="expense-list"></ul>
     </section>
     </div>
+    <section class="card recurring" aria-labelledby="recurring-heading">
+      <div class="section-heading recurring-heading"><h2 id="recurring-heading">Регулярные платежи</h2><button id="open-recurring" type="button" aria-expanded="false" aria-controls="recurring-panel">Добавить платёж</button></div>
+      <p id="recurring-status" class="status" role="status"></p>
+      <div id="recurring-panel" class="expense-panel" hidden>
+        <form id="recurring-form" novalidate>
+          <div class="form-grid">
+            <div class="field"><label for="recurring-name">Название</label><input id="recurring-name" type="text" required aria-describedby="recurring-name-error" placeholder="Например, Аренда"><p id="recurring-name-error" class="error" aria-live="polite"></p></div>
+            <div class="field"><label for="recurring-amount">Сумма, ₸</label><input id="recurring-amount" type="text" inputmode="numeric" required aria-describedby="recurring-amount-error" placeholder="Например, 150 000"><p id="recurring-amount-error" class="error" aria-live="polite"></p></div>
+            <div class="field"><label for="recurring-category">Категория</label><select id="recurring-category" required aria-describedby="recurring-category-error"></select><p id="recurring-category-error" class="error" aria-live="polite"></p></div>
+            <div class="field"><label for="recurring-day">День оплаты</label><input id="recurring-day" type="text" inputmode="numeric" required aria-describedby="recurring-day-error" placeholder="От 1 до 28"><p id="recurring-day-error" class="error" aria-live="polite"></p></div>
+          </div>
+          <div class="budget-actions"><button id="save-recurring" class="primary" type="submit">Сохранить</button><button id="cancel-recurring" type="button">Отмена</button></div>
+        </form>
+      </div>
+      <p id="recurring-empty" class="empty">Пока нет регулярных платежей</p>
+      <ul id="recurring-list" class="expense-list"></ul>
+    </section>
     <section class="card month-report" aria-labelledby="report-heading">
       <h2 id="report-heading">Отчёт за месяц</h2>
       <p id="report-month" class="muted"></p>

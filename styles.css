@@ -89,7 +89,11 @@ footer { color: #7b877c; text-align: center; font-size: 11px; padding: 7px 0 16p
 #cancel-expense { margin-top: 12px; }
 .expense-amount { max-width: 100%; }
 footer { margin-top: 24px; }
-.month-report { margin-top: 24px; }
+.recurring, .month-report { margin-top: 24px; }
+.recurring-heading { align-items: center; flex-wrap: wrap; }
+.recurring-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.recurring-heading button { max-width: 100%; }
+.recurring .budget-actions .primary { display: inline-flex; margin: 0; width: auto; }
 .month-report h2 { margin-bottom: 8px; }
 .report-categories { margin: 0; padding-left: 24px; }
 .report-categories li { padding: 6px 0; overflow-wrap: anywhere; }
