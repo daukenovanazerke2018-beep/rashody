@@ -17,6 +17,7 @@
   let categories = [...DEFAULT_CATEGORIES];
   let budgets = {};
   let recurringTemplates = [];
+  let recurringPayments = [];
   let budgetMonth = "";
   const budgetUpdates = new Map();
   let activePeriod = "all";
@@ -69,8 +70,13 @@
         if (!loadedCategories.some((item) => categoryKey(item) === categoryKey(name))) loadedCategories.push(name.trim());
       }
       let total = 0;
+      const expensesById = new Map();
       for (const item of saved.expenses) {
         if (!item || !Number.isSafeInteger(item.amount) || item.amount <= 0 || typeof item.date !== "string" || !validDate(item.date) || typeof item.category !== "string" || !loadedCategories.includes(item.category) || typeof item.comment !== "string") throw new Error("expense");
+        if (item.id !== undefined) {
+          if (typeof item.id !== "string" || !item.id.trim() || expensesById.has(item.id)) throw new Error("expense-id");
+          expensesById.set(item.id, item);
+        }
         total += item.amount;
         if (!Number.isSafeInteger(total)) throw new Error("total");
       }
@@ -94,17 +100,30 @@
         if (!item || typeof item.id !== "string" || !item.id.trim() || templateIds.has(item.id) || typeof item.name !== "string" || !item.name.trim() || !Number.isSafeInteger(item.amount) || item.amount <= 0 || !loadedCategories.includes(item.category) || !Number.isInteger(item.day) || item.day < 1 || item.day > 28 || typeof item.startMonth !== "string" || !validDate(`${item.startMonth}-01`)) throw new Error("recurring-template");
         templateIds.add(item.id);
       }
+      const loadedPayments = saved.recurringPayments === undefined ? [] : saved.recurringPayments;
+      if (!Array.isArray(loadedPayments)) throw new Error("recurring-payments");
+      const paymentKeys = new Set();
+      const paidExpenseIds = new Set();
+      for (const item of loadedPayments) {
+        if (!item || typeof item.templateId !== "string" || !item.templateId.trim() || typeof item.month !== "string" || !validDate(`${item.month}-01`) || typeof item.name !== "string" || !item.name.trim() || !Number.isSafeInteger(item.amount) || item.amount <= 0 || !loadedCategories.includes(item.category) || !Number.isInteger(item.day) || item.day < 1 || item.day > 28 || typeof item.paidDate !== "string" || !validDate(item.paidDate) || item.paidDate.slice(0, 7) !== item.month) throw new Error("recurring-payment");
+        const key = JSON.stringify([item.templateId, item.month]);
+        const expense = expensesById.get(item.expenseId);
+        if (paymentKeys.has(key) || paidExpenseIds.has(item.expenseId) || !expense || expense.amount !== item.amount || expense.category !== item.category || expense.date !== item.paidDate || expense.comment !== item.name) throw new Error("payment-expense");
+        paymentKeys.add(key);
+        paidExpenseIds.add(item.expenseId);
+      }
+      recurringPayments = loadedPayments.map(({ templateId, month, expenseId, name, amount, category, day, paidDate }) => ({ templateId, month, expenseId, name, amount, category, day, paidDate }));
       recurringTemplates = loadedTemplates.map(({ id, name, amount, category, day, startMonth }) => ({ id, name, amount, category, day, startMonth }));
       budgets = loadedBudgets;
       categories = loadedCategories;
-      expenses = saved.expenses.map(({ amount, category, date, comment }) => ({ amount, category, date, comment }));
+      expenses = saved.expenses.map(({ amount, category, date, comment, id }) => ({ amount, category, date, comment, ...(id === undefined ? {} : { id }) }));
     } catch {
       storageBroken = true;
       showStorageError("Не удалось прочитать сохранённые данные. Они не изменены. Проверьте доступ к хранилищу и обновите страницу.");
     }
   }
 
-  async function saveData(data, failureMessage) {
+  async function saveData(data, failureMessage, canSave = () => true) {
     if (saving) return false;
     if (storageBroken) {
       showStorageError("Сохранение недоступно: сначала восстановите доступ к данным и обновите страницу.");
@@ -127,7 +146,8 @@
           showStorageError("Данные изменились в другой вкладке. Сохранение отменено. Обновите страницу и повторите ввод. Введённые поля пока не очищены.");
           return false;
         }
-        const serialized = JSON.stringify({ recurringTemplates, ...data });
+        if (!canSave()) return false;
+        const serialized = JSON.stringify({ recurringTemplates, recurringPayments, ...data });
         localStorage.setItem(STORAGE_KEY, serialized);
         savedSnapshot = serialized;
         return true;
@@ -172,12 +192,16 @@
   function renderRecurring(today = localDate()) {
     const month = today.slice(0, 7);
     $("recurring-month").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
-    const payments = recurringTemplates.filter((item) => item.startMonth <= month).sort((a, b) => a.day - b.day);
+    const payments = recurringTemplates.filter((item) => item.startMonth <= month).map((template) => ({
+      template,
+      payment: recurringPayments.find((item) => item.templateId === template.id && item.month === month)
+    })).sort((a, b) => (a.payment || a.template).day - (b.payment || b.template).day);
     $("recurring-empty").hidden = payments.length > 0;
     $("recurring-empty").textContent = recurringTemplates.length ? "В этом месяце нет регулярных платежей" : "Пока нет регулярных платежей";
     const list = $("recurring-list");
     list.replaceChildren();
-    payments.forEach((item) => {
+    payments.forEach(({ template, payment }) => {
+      const item = payment || template;
       const dueDate = `${month}-${String(item.day).padStart(2, "0")}`;
       const overdue = dueDate < today;
       const row = document.createElement("li");
@@ -196,11 +220,58 @@
       date.dateTime = dueDate;
       date.textContent = dueDate.split("-").reverse().join(".");
       const status = document.createElement("span");
-      status.className = overdue ? "recurring-payment-status error" : "recurring-payment-status";
-      status.textContent = overdue ? "Просрочен" : "К оплате";
+      status.className = !payment && overdue ? "recurring-payment-status error" : "recurring-payment-status";
+      status.textContent = payment ? "Оплачен" : overdue ? "Просрочен" : "К оплате";
       row.append(name, amount, details, date, status);
+      if (!payment) {
+        const pay = document.createElement("button");
+        pay.type = "button";
+        pay.className = "recurring-pay";
+        pay.textContent = "Оплачено";
+        pay.setAttribute("aria-label", `Оплачено: ${item.name}`);
+        pay.addEventListener("click", () => payRecurring(template.id, month, pay));
+        row.append(pay);
+      }
       list.append(row);
     });
+  }
+
+  async function payRecurring(templateId, expectedMonth, button) {
+    if (saving) return;
+    $("recurring-status").textContent = "";
+    const today = localDate();
+    const month = today.slice(0, 7);
+    refreshDay();
+    if (month !== expectedMonth) {
+      $("recurring-status").textContent = "Месяц изменился. Проверьте платёж и нажмите «Оплачено» снова.";
+      $("open-recurring").focus();
+      return;
+    }
+    const template = recurringTemplates.find((item) => item.id === templateId && item.startMonth <= month);
+    if (!template || recurringPayments.some((item) => item.templateId === templateId && item.month === month)) return;
+    const allTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
+    if (!Number.isSafeInteger(allTotal + template.amount)) {
+      showStorageError("Сумма слишком велика для точного подсчёта. Оплата не записана.");
+      return;
+    }
+    const expenseId = crypto.randomUUID();
+    const nextExpenses = [...expenses, { id: expenseId, amount: template.amount, category: template.category, date: today, comment: template.name }];
+    const nextPayments = [...recurringPayments, { templateId, month, expenseId, name: template.name, amount: template.amount, category: template.category, day: template.day, paidDate: today }];
+    button.disabled = true;
+    const saved = await saveData({ categories, expenses: nextExpenses, budgets, recurringPayments: nextPayments }, "Не удалось записать оплату. Проверьте свободное место и разрешение на хранение данных. Можно повторить попытку.", () => {
+      if (localDate() === today) return true;
+      showStorageError("Дата изменилась во время сохранения. Оплата не записана. Проверьте платёж и повторите попытку.");
+      return false;
+    });
+    button.disabled = false;
+    if (!saved) { refreshDay(); return; }
+    expenses = nextExpenses;
+    recurringPayments = nextPayments;
+    $("storage-error").hidden = true;
+    renderMonth();
+    renderList();
+    $("recurring-status").textContent = `Оплата записана: ${template.name} — ${money(template.amount)}.`;
+    $("open-recurring").focus();
   }
 
   function closeRecurring() {

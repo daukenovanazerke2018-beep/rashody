@@ -95,6 +95,7 @@ footer { margin-top: 24px; }
 .recurring-heading button { max-width: 100%; }
 .recurring .budget-actions .primary { display: inline-flex; margin: 0; width: auto; }
 .recurring-payment-status { margin: 0; font-size: 12px; text-align: right; overflow-wrap: anywhere; }
+.recurring-pay { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .month-report h2 { margin-bottom: 8px; }
 .report-categories { margin: 0; padding-left: 24px; }
 .report-categories li { padding: 6px 0; overflow-wrap: anywhere; }
