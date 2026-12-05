@@ -352,7 +352,13 @@
 
   $("open-recurring").addEventListener("click", () => {
     if (saving) return;
-    if (!$("recurring-panel").hidden) { closeRecurring(); return; }
+    if (editingRecurringId !== null) {
+      const template = recurringTemplates.find((item) => item.id === editingRecurringId);
+      const hasChanges = template && ["name", "amount", "category", "day"].some((field) =>
+        $("recurring-" + field).value !== String(template[field]));
+      if (hasChanges && !window.confirm("Отменить несохранённые изменения и добавить новый платёж? Нажмите «Отмена», чтобы остаться в форме и сохранить ввод.")) return;
+      closeRecurring();
+    } else if (!$("recurring-panel").hidden) { closeRecurring(); return; }
     $("recurring-panel").hidden = false;
     $("open-recurring").setAttribute("aria-expanded", "true");
     $("recurring-status").textContent = "";
