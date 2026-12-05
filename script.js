@@ -722,6 +722,7 @@
 
   function renderMonth() {
     const today = localDate();
+    const dayChanged = currentDay !== today;
     currentDay = today;
     renderRecurring(today);
     $("month-name").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
@@ -730,6 +731,7 @@
     if (budgetMonth !== today.slice(0, 7)) renderBudgets();
     else budgetUpdates.forEach((update) => update());
     renderBudgetSummary();
+    if (dayChanged && activePeriod !== "custom") setPeriod(activePeriod);
   }
 
   category.addEventListener("change", () => {
@@ -790,7 +792,6 @@
     if (currentDay === localDate()) return;
     if (date.value === currentDay) date.value = localDate();
     renderMonth();
-    if (activePeriod !== "custom") setPeriod(activePeriod);
   }
 
   $("open-expense").addEventListener("click", () => {
