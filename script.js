@@ -169,11 +169,17 @@
     if (categories.includes(selected)) select.value = selected;
   }
 
-  function renderRecurring() {
-    $("recurring-empty").hidden = recurringTemplates.length > 0;
+  function renderRecurring(today = localDate()) {
+    const month = today.slice(0, 7);
+    $("recurring-month").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
+    const payments = recurringTemplates.filter((item) => item.startMonth <= month).sort((a, b) => a.day - b.day);
+    $("recurring-empty").hidden = payments.length > 0;
+    $("recurring-empty").textContent = recurringTemplates.length ? "В этом месяце нет регулярных платежей" : "Пока нет регулярных платежей";
     const list = $("recurring-list");
     list.replaceChildren();
-    recurringTemplates.forEach((item) => {
+    payments.forEach((item) => {
+      const dueDate = `${month}-${String(item.day).padStart(2, "0")}`;
+      const overdue = dueDate < today;
       const row = document.createElement("li");
       row.className = "expense";
       const name = document.createElement("span");
@@ -184,8 +190,15 @@
       amount.textContent = money(item.amount);
       const details = document.createElement("span");
       details.className = "expense-comment";
-      details.textContent = `${item.category} · ${item.day} число`;
-      row.append(name, amount, details);
+      details.textContent = item.category;
+      const date = document.createElement("time");
+      date.className = "expense-date";
+      date.dateTime = dueDate;
+      date.textContent = dueDate.split("-").reverse().join(".");
+      const status = document.createElement("span");
+      status.className = overdue ? "recurring-payment-status error" : "recurring-payment-status";
+      status.textContent = overdue ? "Просрочен" : "К оплате";
+      row.append(name, amount, details, date, status);
       list.append(row);
     });
   }
@@ -578,6 +591,7 @@
   function renderMonth() {
     const today = localDate();
     currentDay = today;
+    renderRecurring(today);
     $("month-name").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
     $("month-total").textContent = money(expenses.filter((item) => item.date.slice(0, 7) === today.slice(0, 7)).reduce((sum, item) => sum + item.amount, 0));
     renderReport(today);
@@ -674,7 +688,6 @@
   load();
   date.value = localDate();
   renderCategories();
-  renderRecurring();
   renderCategoryFilters();
   renderMonth();
   renderList();
