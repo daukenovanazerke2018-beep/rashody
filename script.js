@@ -192,6 +192,7 @@
 
   function renderRecurring(today = localDate()) {
     const month = today.slice(0, 7);
+    renderRecurringEditHelp(month);
     $("recurring-month").textContent = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" }).format(new Date(`${today}T12:00:00`));
     const payments = recurringTemplates.filter((item) => item.startMonth <= month).map((template) => ({
       template,
@@ -315,13 +316,18 @@
     $("open-recurring").setAttribute("aria-expanded", "true");
     $("edit-recurring-" + id).setAttribute("aria-expanded", "true");
     $("recurring-form-heading").textContent = "Изменить платёж";
-    $("recurring-edit-help").textContent = recurringPayments.some((item) => item.templateId === id && item.month === localDate().slice(0, 7))
-      ? "Этот месяц оплачен. Изменения действуют со следующего месяца."
-      : "Изменения действуют для неоплаченного платежа и будущих месяцев.";
+    renderRecurringEditHelp();
     $("recurring-edit-help").hidden = false;
     for (const field of ["name", "amount", "category", "day"]) $("recurring-" + field).value = String(template[field]);
     $("recurring-status").textContent = "";
     $("recurring-name").focus();
+  }
+
+  function renderRecurringEditHelp(month = localDate().slice(0, 7)) {
+    if (editingRecurringId === null) return;
+    $("recurring-edit-help").textContent = recurringPayments.some((item) => item.templateId === editingRecurringId && item.month === month)
+      ? "Этот месяц оплачен. Изменения действуют со следующего месяца."
+      : "Изменения действуют для неоплаченного платежа и будущих месяцев.";
   }
 
   async function deleteRecurring(id) {
