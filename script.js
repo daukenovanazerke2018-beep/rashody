@@ -257,26 +257,26 @@
       const dueDate = `${month}-${String(item.day).padStart(2, "0")}`;
       const overdue = dueDate < today;
       const row = document.createElement("li");
-      row.className = "expense";
+      row.className = "expense grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-outline-variant py-4 last:border-b-0 last:pb-0 max-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]";
       const name = document.createElement("span");
-      name.className = "expense-category";
+      name.className = "expense-category text-body font-semibold [overflow-wrap:anywhere]";
       name.textContent = item.name;
       const amount = document.createElement("span");
-      amount.className = "expense-amount";
+      amount.className = "expense-amount max-w-full text-right text-body font-semibold [overflow-wrap:anywhere]";
       amount.textContent = money(item.amount);
       const details = document.createElement("span");
-      details.className = "expense-comment";
+      details.className = "expense-comment col-span-full mt-0 whitespace-pre-wrap text-body text-on-surface-variant [overflow-wrap:anywhere]";
       details.textContent = item.category;
       const date = document.createElement("time");
-      date.className = "expense-date";
+      date.className = "expense-date text-label text-on-surface-variant";
       date.dateTime = dueDate;
       date.textContent = dueDate.split("-").reverse().join(".");
       const status = document.createElement("span");
-      status.className = !payment && overdue ? "recurring-payment-status error" : "recurring-payment-status";
+      status.className = !payment && overdue ? "recurring-payment-status error text-right text-label [overflow-wrap:anywhere] mb-0 mt-2 leading-relaxed text-error empty:hidden" : "recurring-payment-status m-0 text-right text-label [overflow-wrap:anywhere]";
       status.textContent = payment ? "Оплачен" : overdue ? "Просрочен" : "К оплате";
       row.append(name, amount, details, date, status);
       const actions = document.createElement("div");
-      actions.className = "budget-actions recurring-actions";
+      actions.className = "budget-actions recurring-actions flex flex-wrap gap-2 col-span-full mt-2";
       if (!payment) {
         const pay = document.createElement("button");
         pay.type = "button";
@@ -476,10 +476,10 @@
     categories.forEach((name, index) => {
       if (budgetUpdates.has(name)) return;
       const editor = document.createElement("form");
-      editor.className = "budget-category";
+      editor.className = "budget-category relative min-w-0 border-t border-outline-variant pt-4";
       editor.noValidate = true;
       const top = document.createElement("div");
-      top.className = "budget-category-heading";
+      top.className = "budget-category-heading min-h-6 pr-[90px]";
       const edit = document.createElement("button");
       edit.type = "button";
       edit.textContent = "Изменить";
@@ -488,7 +488,7 @@
       edit.setAttribute("aria-controls", `budget-editor-${index}`);
       const fields = document.createElement("div");
       fields.id = `budget-editor-${index}`;
-      fields.className = "budget-editor";
+      fields.className = "budget-editor mt-4";
       fields.hidden = true;
       function closeEditor() {
         fields.hidden = true;
@@ -508,21 +508,24 @@
         input.focus();
       });
       const heading = document.createElement("h3");
+      heading.className = "m-0 min-w-0 text-body font-semibold [overflow-wrap:anywhere]";
       heading.id = `budget-category-${index}`;
       heading.textContent = name;
       editor.setAttribute("aria-labelledby", heading.id);
       const saved = document.createElement("p");
-      saved.className = "budget-limit";
+      saved.className = "budget-limit pr-[84px] mb-0 mt-2 text-label [overflow-wrap:anywhere]";
       const spent = document.createElement("p");
-      spent.className = "budget-limit";
+      spent.className = "budget-limit pr-[84px] mb-0 mt-2 text-label [overflow-wrap:anywhere]";
       const remaining = document.createElement("p");
-      remaining.className = "budget-limit";
+      remaining.className = "budget-limit pr-[84px] mb-0 mt-2 text-label [overflow-wrap:anywhere]";
       remaining.setAttribute("aria-live", "polite");
       const warning = document.createElement("p");
-      warning.className = "budget-limit error";
+      warning.className = "budget-limit error mb-0 mt-2 text-label [overflow-wrap:anywhere] leading-relaxed text-error empty:hidden";
       warning.setAttribute("role", "status");
       const label = document.createElement("label");
+      label.className = "mb-2 block text-label font-semibold";
       const input = document.createElement("input");
+      input.className = "block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error max-w-[320px]";
       input.id = `budget-limit-${index}`;
       input.type = "text";
       input.inputMode = "numeric";
@@ -532,11 +535,11 @@
       label.textContent = "Лимит, ₸";
       const error = document.createElement("p");
       error.id = `budget-error-${index}`;
-      error.className = "error";
+      error.className = "error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden";
       error.setAttribute("aria-live", "polite");
       input.setAttribute("aria-describedby", error.id);
       const actions = document.createElement("div");
-      actions.className = "budget-actions";
+      actions.className = "budget-actions mt-4 flex flex-wrap gap-2";
       const save = document.createElement("button");
       save.type = "submit";
       save.textContent = "Сохранить лимит";
@@ -552,7 +555,7 @@
         closeEditor();
       });
       const status = document.createElement("p");
-      status.className = "status";
+      status.className = "status mb-0 text-label text-primary empty:hidden";
       status.setAttribute("role", "status");
       function updateTotals() {
         const entry = (budgets[month] || []).find((item) => item.category === name);
@@ -692,21 +695,21 @@
     list.replaceChildren();
     for (const item of visible) {
       const row = document.createElement("li");
-      row.className = "expense";
+      row.className = "expense grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-outline-variant py-4 last:border-b-0 last:pb-0 max-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]";
       const categoryText = document.createElement("span");
-      categoryText.className = "expense-category";
+      categoryText.className = "expense-category text-body font-semibold [overflow-wrap:anywhere]";
       categoryText.textContent = item.category;
       const amountText = document.createElement("span");
-      amountText.className = "expense-amount";
+      amountText.className = "expense-amount max-w-full text-right text-body font-semibold [overflow-wrap:anywhere]";
       amountText.textContent = money(item.amount);
       const dateText = document.createElement("time");
-      dateText.className = "expense-date";
+      dateText.className = "expense-date text-label text-on-surface-variant";
       dateText.dateTime = item.date;
       dateText.textContent = item.date.split("-").reverse().join(".");
       row.append(categoryText, amountText, dateText);
       if (item.comment) {
         const note = document.createElement("span");
-        note.className = "expense-comment";
+        note.className = "expense-comment col-span-full mt-0 whitespace-pre-wrap text-body text-on-surface-variant [overflow-wrap:anywhere]";
         note.textContent = item.comment;
         row.append(note);
       }
@@ -741,7 +744,7 @@
     leading.forEach(([name, total]) => {
       const row = document.createElement("li");
       const content = document.createElement("div");
-      content.className = "report-category";
+      content.className = "report-category flex flex-wrap justify-between gap-x-4 gap-y-2 [&>span]:min-w-0 [&>strong]:[overflow-wrap:anywhere]";
       const label = document.createElement("span");
       label.textContent = name;
       const value = document.createElement("strong");

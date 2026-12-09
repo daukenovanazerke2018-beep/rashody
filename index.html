@@ -28,6 +28,12 @@
       --color-on-error-container: #410002;
 
       --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --text-body-large: 1rem;
+      --text-body-large--line-height: 1.6;
+      --text-total: clamp(28px, 5vw, 38px);
+      --text-total--line-height: normal;
+      --text-total-mobile: 34px;
+      --text-total-mobile--line-height: normal;
       --text-display: 2.25rem;
       --text-display--line-height: 2.75rem;
       --text-headline: 1.75rem;
@@ -57,116 +63,116 @@
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
-<body class="m-0 bg-surface font-sans [font-synthesis:none]">
+<body class="m-0 bg-surface font-sans [font-synthesis:none] text-on-surface">
   <main class="page mx-auto mt-10 mb-6 w-[calc(100%_-_48px)] max-w-[1180px] max-[959px]:max-w-[740px] max-[560px]:mt-6 max-[560px]:w-[calc(100%_-_32px)]">
     <header class="header mb-[28px] flex items-center gap-4 max-[560px]:mb-[22px]"><span class="brand-mark grid size-12 shrink-0 place-items-center rounded-lg bg-primary text-headline text-on-primary" aria-hidden="true">₸</span><div><p class="eyebrow mt-0 mb-2 text-label-small font-bold tracking-[.18em] text-on-surface-variant">ЛИЧНЫЙ УЧЁТ</p><h1 class="m-0 text-headline font-bold tracking-[-.04em] text-on-surface max-[560px]:text-headline-small">Мои расходы</h1></div></header>
-    <p id="storage-error" class="error" role="alert" hidden></p>
-    <div class="dashboard">
-    <section class="card budget" aria-labelledby="budget-heading">
-      <h2 id="budget-heading">Бюджет месяца</h2>
-      <p id="month-name" class="muted"></p>
-      <p class="spent-label">Расходы месяца</p>
-      <p id="month-total" class="total" aria-live="polite">0 ₸</p>
-      <dl class="budget-summary" aria-live="polite">
+    <p id="storage-error" class="error text-label leading-relaxed text-error empty:hidden mb-[20px] mt-0 rounded-md bg-error-container p-4" role="alert" hidden></p>
+    <div class="dashboard grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start gap-6 max-[959px]:grid-cols-[minmax(0,1fr)] max-[959px]:gap-4">
+    <section class="card budget rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 min-w-0 mb-0 max-[560px]:px-4" aria-labelledby="budget-heading">
+      <h2 id="budget-heading" class="m-0 text-title font-semibold tracking-[-.02em]">Бюджет месяца</h2>
+      <p id="month-name" class="muted text-label text-on-surface-variant mb-6 mt-2"></p>
+      <p class="spent-label mb-2 mt-0 text-label text-on-surface-variant">Расходы месяца</p>
+      <p id="month-total" class="total m-0 text-total font-semibold tracking-[-.04em] [overflow-wrap:anywhere] max-[560px]:text-total-mobile text-primary" aria-live="polite">0 ₸</p>
+      <dl class="budget-summary mb-0 mt-4 grid gap-2 [&>div]:flex [&>div]:flex-wrap [&>div]:justify-between [&>div]:gap-x-4 [&>div]:gap-y-2 [&_dt]:mb-2 [&_dt]:text-label [&_dt]:text-on-surface-variant [&_dd]:m-0 [&_dd]:text-body [&_dd]:font-semibold [&_dd]:[overflow-wrap:anywhere]" aria-live="polite">
         <div><dt>Общий бюджет</dt><dd id="budget-total">Бюджет не задан</dd></div>
         <div><dt>Осталось</dt><dd id="budget-remaining">—</dd></div>
       </dl>
-      <p id="budget-warning" class="budget-limit error" role="status"></p>
+      <p id="budget-warning" class="budget-limit error mb-0 mt-2 text-label [overflow-wrap:anywhere] leading-relaxed text-error empty:hidden" role="status"></p>
       <button id="toggle-budget" class="budget-toggle" type="button" aria-expanded="false" aria-controls="budget-details">По категориям</button>
       <div id="budget-details">
-        <h3 class="categories-heading">По категориям</h3>
-        <div id="budget-categories" class="budget-categories"></div>
+        <h3 class="categories-heading mb-4 mt-6 text-body font-semibold">По категориям</h3>
+        <div id="budget-categories" class="budget-categories grid gap-4"></div>
         <button id="more-categories" type="button" aria-expanded="false" aria-controls="budget-categories" hidden></button>
-        <p class="muted budget-help">Общий бюджет — сумма лимитов. Расходы — по всем категориям. Лимиты задаются на каждый месяц отдельно.</p>
+        <p class="muted budget-help text-label text-on-surface-variant mb-0 mt-4 leading-relaxed">Общий бюджет — сумма лимитов. Расходы — по всем категориям. Лимиты задаются на каждый месяц отдельно.</p>
       </div>
     </section>
-    <section class="card expenses" aria-labelledby="list-heading">
-      <div class="section-heading list-heading"><div><h2 id="list-heading">Список трат</h2><span id="expense-count" class="muted"></span></div><button id="open-expense" class="primary" type="button" aria-expanded="false" aria-controls="expense-panel">Добавить трату <span aria-hidden="true">＋</span></button></div>
-<p id="save-status" class="status" role="status"></p>
-    <section id="expense-panel" class="expense-panel" aria-labelledby="form-heading" hidden>
-      <h3 id="form-heading">Добавить трату</h3>
+    <section class="card expenses rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 min-w-0 mb-0 max-[560px]:px-4" aria-labelledby="list-heading">
+      <div class="section-heading list-heading mb-6 flex justify-between gap-4 flex-wrap items-center"><div><h2 id="list-heading" class="m-0 text-title font-semibold tracking-[-.02em]">Список трат</h2><span id="expense-count" class="muted text-label text-on-surface-variant mt-2 block"></span></div><button id="open-expense" class="primary" type="button" aria-expanded="false" aria-controls="expense-panel">Добавить трату <span aria-hidden="true">＋</span></button></div>
+<p id="save-status" class="status mb-0 text-label text-primary empty:hidden" role="status"></p>
+    <section id="expense-panel" class="expense-panel mt-6 border-y border-outline-variant py-4" aria-labelledby="form-heading" hidden>
+      <h3 id="form-heading" class="mb-4 mt-0 text-title font-semibold">Добавить трату</h3>
       <form id="expense-form" novalidate>
-        <div class="form-grid">
-          <div class="field"><label for="amount">Сумма, ₸</label><input id="amount" name="amount" type="text" inputmode="numeric" placeholder="Например, 5 000" required aria-describedby="amount-error"><p id="amount-error" class="error" aria-live="polite"></p></div>
-          <div class="field"><label for="category">Категория</label><select id="category" name="category" required aria-describedby="category-error"></select><p id="category-error" class="error" aria-live="polite"></p></div>
-          <div id="new-category-field" class="field full" hidden><label for="new-category">Новая категория</label><input id="new-category" type="text" placeholder="Например, Здоровье" aria-describedby="category-error"></div>
-          <div class="field"><label for="date">Дата</label><input id="date" name="date" type="date" required aria-describedby="date-error"><p id="date-error" class="error" aria-live="polite"></p></div>
-          <div class="field"><label for="comment">Комментарий <span class="optional">необязательно</span></label><input id="comment" name="comment" type="text" placeholder="На что потратили"></div>
+        <div class="form-grid grid grid-cols-2 gap-x-4 gap-y-6 max-[560px]:grid-cols-1">
+          <div class="field min-w-0"><label for="amount" class="mb-2 block text-label font-semibold">Сумма, ₸</label><input id="amount" name="amount" type="text" inputmode="numeric" placeholder="Например, 5 000" required aria-describedby="amount-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"><p id="amount-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
+          <div class="field min-w-0"><label for="category" class="mb-2 block text-label font-semibold">Категория</label><select id="category" name="category" required aria-describedby="category-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"></select><p id="category-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
+          <div id="new-category-field" class="field full min-w-0 col-span-full" hidden><label for="new-category" class="mb-2 block text-label font-semibold">Новая категория</label><input id="new-category" type="text" placeholder="Например, Здоровье" aria-describedby="category-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"></div>
+          <div class="field min-w-0"><label for="date" class="mb-2 block text-label font-semibold">Дата</label><input id="date" name="date" type="date" required aria-describedby="date-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"><p id="date-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
+          <div class="field min-w-0"><label for="comment" class="mb-2 block text-label font-semibold">Комментарий <span class="optional ml-2 text-label font-normal text-on-surface-variant">необязательно</span></label><input id="comment" name="comment" type="text" placeholder="На что потратили" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"></div>
         </div>
         <button class="primary" type="submit">Добавить трату <span aria-hidden="true">＋</span></button>
         <button id="cancel-expense" type="button">Отмена</button>
       </form>
     </section>
 
-<div id="category-filters" class="category-filters" role="group" aria-label="Категории трат"></div>
-<p id="selected-category-name" class="selected-category-name" hidden></p>
+<div id="category-filters" class="category-filters mb-4 mt-6 flex flex-wrap gap-2" role="group" aria-label="Категории трат"></div>
+<p id="selected-category-name" class="selected-category-name mb-4 mt-0 text-label leading-relaxed [overflow-wrap:anywhere]" hidden></p>
 <button id="toggle-period" class="period-toggle" type="button" aria-expanded="false" aria-controls="period-panel">Период: <span id="period-label">Все даты</span></button>
-      <div id="period-panel" class="period" aria-label="Период трат" hidden>
-        <div class="range-fields"><div class="field"><label for="period-from">С</label><input id="period-from" type="date" aria-describedby="period-error"></div><div class="field"><label for="period-to">По</label><input id="period-to" type="date" aria-describedby="period-error"></div></div>
+      <div id="period-panel" class="period mt-4 rounded-md bg-surface-container p-4" aria-label="Период трат" hidden>
+        <div class="range-fields grid grid-cols-2 gap-4 max-[560px]:grid-cols-1"><div class="field min-w-0"><label for="period-from" class="mb-2 block text-label font-semibold">С</label><input id="period-from" type="date" aria-describedby="period-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"></div><div class="field min-w-0"><label for="period-to" class="mb-2 block text-label font-semibold">По</label><input id="period-to" type="date" aria-describedby="period-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"></div></div>
         <div class="presets" aria-label="Быстрый выбор периода"><button type="button" data-period="1" aria-pressed="false">Сутки</button><button type="button" data-period="7" aria-pressed="false">7 дней</button><button type="button" data-period="14" aria-pressed="false">14 дней</button><button type="button" data-period="month" aria-pressed="false">Месяц</button><button type="button" data-period="all" aria-pressed="true">Все траты</button></div>
-        <p id="period-error" class="error" role="status"></p>
+        <p id="period-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" role="status"></p>
       </div>
-      <div class="period-summary"><span>Итог за период</span><strong id="period-total" aria-live="polite">0 ₸</strong></div>
-      <p id="empty-state" class="empty">Пока нет трат</p>
-      <ul id="expense-list" class="expense-list"></ul>
+      <div class="period-summary mt-2 flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant py-4 text-label text-on-surface-variant"><span>Итог за период</span><strong id="period-total" aria-live="polite" class="max-w-full text-title text-on-surface [overflow-wrap:anywhere]">0 ₸</strong></div>
+      <p id="empty-state" class="empty pb-4 pt-6 text-center text-body text-on-surface-variant">Пока нет трат</p>
+      <ul id="expense-list" class="expense-list m-0 list-none p-0"></ul>
     </section>
     </div>
-    <section class="card recurring" aria-labelledby="recurring-heading">
-      <div class="section-heading recurring-heading"><h2 id="recurring-heading">Регулярные платежи</h2><button id="open-recurring" type="button" aria-expanded="false" aria-controls="recurring-panel">Добавить платёж</button></div>
-      <p id="recurring-month" class="muted"></p>
-      <p id="recurring-status" class="status" role="status"></p>
-      <div id="recurring-panel" class="expense-panel" hidden>
-        <h3 id="recurring-form-heading">Добавить платёж</h3>
-        <p id="recurring-edit-help" class="muted" hidden></p>
+    <section class="card recurring mb-[20px] rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 mt-6" aria-labelledby="recurring-heading">
+      <div class="section-heading recurring-heading mb-6 flex justify-between gap-4 flex-wrap items-center"><h2 id="recurring-heading" class="m-0 text-title font-semibold tracking-[-.02em] min-w-0 [overflow-wrap:anywhere]">Регулярные платежи</h2><button id="open-recurring" type="button" aria-expanded="false" aria-controls="recurring-panel">Добавить платёж</button></div>
+      <p id="recurring-month" class="muted text-label text-on-surface-variant"></p>
+      <p id="recurring-status" class="status mb-0 text-label text-primary empty:hidden" role="status"></p>
+      <div id="recurring-panel" class="expense-panel mt-6 border-y border-outline-variant py-4" hidden>
+        <h3 id="recurring-form-heading" class="mb-4 mt-0 text-title font-semibold">Добавить платёж</h3>
+        <p id="recurring-edit-help" class="muted text-label text-on-surface-variant" hidden></p>
         <form id="recurring-form" novalidate>
-          <div class="form-grid">
-            <div class="field"><label for="recurring-name">Название</label><input id="recurring-name" type="text" required aria-describedby="recurring-name-error" placeholder="Например, Аренда"><p id="recurring-name-error" class="error" aria-live="polite"></p></div>
-            <div class="field"><label for="recurring-amount">Сумма, ₸</label><input id="recurring-amount" type="text" inputmode="numeric" required aria-describedby="recurring-amount-error" placeholder="Например, 150 000"><p id="recurring-amount-error" class="error" aria-live="polite"></p></div>
-            <div class="field"><label for="recurring-category">Категория</label><select id="recurring-category" required aria-describedby="recurring-category-error"></select><p id="recurring-category-error" class="error" aria-live="polite"></p></div>
-            <div class="field"><label for="recurring-day">День оплаты</label><input id="recurring-day" type="text" inputmode="numeric" required aria-describedby="recurring-day-error" placeholder="От 1 до 28"><p id="recurring-day-error" class="error" aria-live="polite"></p></div>
+          <div class="form-grid grid grid-cols-2 gap-x-4 gap-y-6 max-[560px]:grid-cols-1">
+            <div class="field min-w-0"><label for="recurring-name" class="mb-2 block text-label font-semibold">Название</label><input id="recurring-name" type="text" required aria-describedby="recurring-name-error" placeholder="Например, Аренда" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"><p id="recurring-name-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
+            <div class="field min-w-0"><label for="recurring-amount" class="mb-2 block text-label font-semibold">Сумма, ₸</label><input id="recurring-amount" type="text" inputmode="numeric" required aria-describedby="recurring-amount-error" placeholder="Например, 150 000" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"><p id="recurring-amount-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
+            <div class="field min-w-0"><label for="recurring-category" class="mb-2 block text-label font-semibold">Категория</label><select id="recurring-category" required aria-describedby="recurring-category-error" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"></select><p id="recurring-category-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
+            <div class="field min-w-0"><label for="recurring-day" class="mb-2 block text-label font-semibold">День оплаты</label><input id="recurring-day" type="text" inputmode="numeric" required aria-describedby="recurring-day-error" placeholder="От 1 до 28" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error"><p id="recurring-day-error" class="error mb-0 mt-2 text-label leading-relaxed text-error empty:hidden" aria-live="polite"></p></div>
           </div>
-          <div class="budget-actions"><button id="save-recurring" class="primary" type="submit">Сохранить</button><button id="cancel-recurring" type="button">Отмена</button></div>
+          <div class="budget-actions mt-4 flex flex-wrap gap-2"><button id="save-recurring" class="primary" type="submit">Сохранить</button><button id="cancel-recurring" type="button">Отмена</button></div>
         </form>
       </div>
-      <p id="recurring-empty" class="empty">Пока нет регулярных платежей</p>
-      <ul id="recurring-list" class="expense-list"></ul>
+      <p id="recurring-empty" class="empty pb-4 pt-6 text-center text-body text-on-surface-variant">Пока нет регулярных платежей</p>
+      <ul id="recurring-list" class="expense-list m-0 list-none p-0"></ul>
     </section>
-    <section class="card month-report" aria-labelledby="report-heading">
-      <h2 id="report-heading">Отчёт за месяц</h2>
-      <p id="report-month" class="muted"></p>
-      <p class="spent-label">Итог</p>
-      <p id="report-total" class="total" aria-live="polite">0 ₸</p>
-      <h3 class="categories-heading">Самые затратные категории</h3>
-      <p id="report-empty" class="muted">В этом месяце пока нет трат</p>
-      <ol id="report-categories" class="report-categories"></ol>
-      <div class="report-comparison" aria-live="polite">
-        <p id="report-previous" class="budget-limit"></p>
-        <p id="report-difference" class="budget-limit"></p>
-        <p class="muted">Сравнение с полным прошлым месяцем</p>
+    <section class="card month-report mb-[20px] rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 mt-6" aria-labelledby="report-heading">
+      <h2 id="report-heading" class="m-0 text-title font-semibold tracking-[-.02em] mb-2">Отчёт за месяц</h2>
+      <p id="report-month" class="muted text-label text-on-surface-variant"></p>
+      <p class="spent-label mb-2 mt-0 text-label text-on-surface-variant">Итог</p>
+      <p id="report-total" class="total m-0 text-total font-semibold tracking-[-.04em] [overflow-wrap:anywhere] max-[560px]:text-total-mobile" aria-live="polite">0 ₸</p>
+      <h3 class="categories-heading mb-4 mt-6 text-body font-semibold">Самые затратные категории</h3>
+      <p id="report-empty" class="muted text-label text-on-surface-variant">В этом месяце пока нет трат</p>
+      <ol id="report-categories" class="report-categories m-0 pl-6 [&>li]:py-2 [&>li]:[overflow-wrap:anywhere]"></ol>
+      <div class="report-comparison mt-6 border-t border-outline-variant pt-4 [overflow-wrap:anywhere]" aria-live="polite">
+        <p id="report-previous" class="budget-limit mb-0 mt-2 text-label [overflow-wrap:anywhere]"></p>
+        <p id="report-difference" class="budget-limit mb-0 mt-2 text-label [overflow-wrap:anywhere]"></p>
+        <p class="muted text-label text-on-surface-variant">Сравнение с полным прошлым месяцем</p>
       </div>
       <button id="copy-report" type="button">Скопировать отчёт</button>
-      <p id="copy-report-status" class="status" role="status"></p>
-      <div id="report-copy-fallback" class="report-copy-fallback" hidden>
-        <label for="report-copy-text">Текст отчёта</label>
-        <p id="report-copy-help" class="muted">Выделите текст и скопируйте его вручную.</p>
-        <textarea id="report-copy-text" rows="10" readonly aria-describedby="report-copy-help"></textarea>
+      <p id="copy-report-status" class="status mb-0 text-label text-primary empty:hidden" role="status"></p>
+      <div id="report-copy-fallback" class="report-copy-fallback mt-4" hidden>
+        <label for="report-copy-text" class="mb-2 block text-label font-semibold">Текст отчёта</label>
+        <p id="report-copy-help" class="muted text-label text-on-surface-variant">Выделите текст и скопируйте его вручную.</p>
+        <textarea id="report-copy-text" rows="10" readonly aria-describedby="report-copy-help" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error resize-y whitespace-pre-wrap [overflow-wrap:anywhere]"></textarea>
       </div>
     </section>
-    <section class="card about" aria-labelledby="about-heading">
-      <h2 id="about-heading">О проекте</h2>
+    <section class="card about mb-[20px] rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 text-body-large [&>p]:mb-4 [&>p]:mt-0 [&>ul]:mb-4 [&>ul]:mt-0 [&>ul]:pl-[22px] [&_li+li]:mt-2 [&>figure]:mx-0 [&>figure]:mb-0 [&>figure]:mt-6 [&>figure]:max-w-[720px] [&_img]:block [&_img]:h-auto [&_img]:w-full [&_img]:rounded-md [&_figcaption]:mt-2 [&_figcaption]:text-label [&_figcaption]:text-on-surface-variant" aria-labelledby="about-heading">
+      <h2 id="about-heading" class="m-0 text-title font-semibold tracking-[-.02em] mb-4">О проекте</h2>
       <p>«Мои расходы» — страница для личного учёта трат с телефона и компьютера. Она помогает понять, куда уходят деньги, и планировать бюджет на месяц.</p>
       <ul>
         <li>Запись трат по категориям и датам.</li>
         <li>Лимиты по категориям и остаток бюджета.</li>
         <li>Регулярные платежи и отчёт за месяц.</li>
       </ul>
-      <a class="about-link" href="https://github.com/daukenovanazerke2018-beep/rashody" target="_blank" rel="noopener noreferrer">Репозиторий проекта <span aria-hidden="true">↗</span></a>
+      <a class="about-link inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:text-primary-hover [overflow-wrap:anywhere]" href="https://github.com/daukenovanazerke2018-beep/rashody" target="_blank" rel="noopener noreferrer">Репозиторий проекта <span aria-hidden="true">↗</span></a>
       <figure>
         <img src="images/uchet-rashodov.png" alt="Блокнот для учёта расходов, калькулятор, монеты и карандаш на столе" width="1536" height="1024" loading="lazy">
         <figcaption>Учёт трат помогает планировать бюджет.</figcaption>
       </figure>
     </section>
-    <footer>Данные сохраняются только в этом браузере</footer>
+    <footer class="mt-6 pb-4 pt-2 text-center text-label text-on-surface-variant">Данные сохраняются только в этом браузере</footer>
   </main>
 </body>
 </html>
