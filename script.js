@@ -280,13 +280,14 @@
       if (!payment) {
         const pay = document.createElement("button");
         pay.type = "button";
-        pay.className = "recurring-pay";
+        pay.className = "recurring-pay min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container col-span-full justify-self-start";
         pay.textContent = "Оплачено";
         pay.setAttribute("aria-label", `Оплачено: ${item.name}`);
         pay.addEventListener("click", () => payRecurring(template.id, month, pay));
         actions.append(pay);
       }
       const edit = document.createElement("button");
+      edit.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container";
       edit.id = `edit-recurring-${template.id}`;
       edit.type = "button";
       edit.textContent = "Изменить";
@@ -295,6 +296,7 @@
       edit.setAttribute("aria-expanded", String(editingRecurringId === template.id));
       edit.addEventListener("click", () => editRecurring(template.id));
       const remove = document.createElement("button");
+      remove.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container";
       remove.type = "button";
       remove.textContent = "Удалить";
       remove.setAttribute("aria-label", `Удалить шаблон: ${template.name}`);
@@ -481,6 +483,7 @@
       const top = document.createElement("div");
       top.className = "budget-category-heading min-h-6 pr-[90px]";
       const edit = document.createElement("button");
+      edit.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-2 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container absolute top-4 right-0";
       edit.type = "button";
       edit.textContent = "Изменить";
       edit.setAttribute("aria-label", `Изменить лимит: ${name}`);
@@ -541,12 +544,15 @@
       const actions = document.createElement("div");
       actions.className = "budget-actions mt-4 flex flex-wrap gap-2";
       const save = document.createElement("button");
+      save.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container";
       save.type = "submit";
       save.textContent = "Сохранить лимит";
       const remove = document.createElement("button");
+      remove.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container";
       remove.type = "button";
       remove.textContent = "Убрать лимит";
       const cancel = document.createElement("button");
+      cancel.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container";
       cancel.type = "button";
       cancel.textContent = "Отмена";
       cancel.addEventListener("click", () => {
@@ -623,6 +629,7 @@
     container.replaceChildren();
     [null, ...categories].forEach((name) => {
       const button = document.createElement("button");
+      button.className = "min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border px-4 py-2 align-middle font-sans font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant text-label border-outline bg-surface-container-lowest text-on-surface-variant enabled:hover:bg-surface-container enabled:active:bg-primary-container aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary enabled:aria-pressed:hover:border-primary-hover enabled:aria-pressed:hover:bg-primary-hover enabled:aria-pressed:active:bg-on-primary-container truncate";
       button.type = "button";
       button.textContent = name === null ? "Все" : categoryKey(name) === "все" ? `Категория «${name}»` : name;
       button.title = button.textContent;
