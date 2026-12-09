@@ -51,6 +51,56 @@
     return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
   }
 
+  function formatAmountInput(value, regroup = false) {
+    if (!/^[\d \u00a0\u202f]+$/.test(value) || !/\d/.test(value)) return value;
+    if (!regroup && !/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(value.trim())) return value;
+    return value.replace(/[ \u00a0\u202f]/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+
+  function maskAmount(input) {
+    function format(event) {
+      const original = input.value;
+      const regroup = event && ["insertText", "deleteContentBackward", "deleteContentForward", "deleteByCut"].includes(event.inputType);
+      const formatted = formatAmountInput(original, regroup);
+      if (original === formatted) return;
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const direction = input.selectionDirection;
+      function position(offset) {
+        const digits = original.slice(0, offset).replace(/\D/g, "").length;
+        if (!digits) return 0;
+        let seen = 0;
+        let index = 0;
+        while (index < formatted.length && seen < digits) {
+          if (/\d/.test(formatted[index])) seen++;
+          index++;
+        }
+        if (/[ \u00a0\u202f]/.test(original[offset - 1]) && formatted[index] === " ") index++;
+        return index;
+      }
+      input.value = formatted;
+      if (start !== null && end !== null) input.setSelectionRange(position(start), position(end), direction);
+    }
+    input.addEventListener("beforeinput", (event) => {
+      if (event.isComposing || input.selectionStart !== input.selectionEnd) return;
+      const cursor = input.selectionStart;
+      const value = input.value;
+      if (value !== formatAmountInput(value) || !/^\d[\d ]*$/.test(value)) return;
+      // Удаление у разделителя должно убирать соседнюю цифру, а не только пробел.
+      if (event.inputType === "deleteContentBackward" && value[cursor - 1] === " ") {
+        input.setSelectionRange(cursor - 2, cursor - 1);
+      } else if (event.inputType === "deleteContentForward" && value[cursor] === " ") {
+        input.setSelectionRange(cursor + 1, cursor + 2);
+      }
+    });
+    input.addEventListener("input", (event) => { if (!event.isComposing) format(event); });
+    input.addEventListener("compositionend", format);
+    format();
+  }
+
+  maskAmount(amount);
+  maskAmount($("recurring-amount"));
+
   function categoryKey(value) { return value.trim().toLocaleLowerCase("ru"); }
 
   function showStorageError(message) {
@@ -313,7 +363,7 @@
     if (editingRecurringId === id) { $("recurring-name").focus(); return; }
     const editedTemplate = recurringTemplates.find((item) => item.id === editingRecurringId);
     const hasChanges = editedTemplate && ["name", "amount", "category", "day"].some((field) =>
-      $("recurring-" + field).value !== String(editedTemplate[field]));
+      $("recurring-" + field).value !== (field === "amount" ? formatAmountInput(String(editedTemplate[field])) : String(editedTemplate[field])));
     if (hasChanges && !window.confirm("Отменить несохранённые изменения и открыть другой платёж? Нажмите «Отмена», чтобы остаться в форме и сохранить ввод.")) return;
     closeRecurring();
     editingRecurringId = id;
@@ -324,6 +374,7 @@
     renderRecurringEditHelp();
     $("recurring-edit-help").hidden = false;
     for (const field of ["name", "amount", "category", "day"]) $("recurring-" + field).value = String(template[field]);
+    $("recurring-amount").value = formatAmountInput($("recurring-amount").value);
     $("recurring-status").textContent = "";
     $("recurring-name").focus();
   }
@@ -355,7 +406,7 @@
     if (editingRecurringId !== null) {
       const template = recurringTemplates.find((item) => item.id === editingRecurringId);
       const hasChanges = template && ["name", "amount", "category", "day"].some((field) =>
-        $("recurring-" + field).value !== String(template[field]));
+        $("recurring-" + field).value !== (field === "amount" ? formatAmountInput(String(template[field])) : String(template[field])));
       if (hasChanges && !window.confirm("Отменить несохранённые изменения и добавить новый платёж? Нажмите «Отмена», чтобы остаться в форме и сохранить ввод.")) return;
       closeRecurring();
     } else if (!$("recurring-panel").hidden) { closeRecurring(); return; }
@@ -475,6 +526,7 @@
       input.id = `budget-limit-${index}`;
       input.type = "text";
       input.inputMode = "numeric";
+      maskAmount(input);
       input.placeholder = "Например, 15 000";
       label.htmlFor = input.id;
       label.textContent = "Лимит, ₸";
@@ -513,7 +565,7 @@
       function update() {
         const entry = (budgets[month] || []).find((item) => item.category === name);
         saved.textContent = entry ? `Лимит: ${money(entry.limit)}` : "Лимит не задан";
-        input.value = entry ? String(entry.limit).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
+        input.value = entry ? formatAmountInput(String(entry.limit)) : "";
         remove.hidden = !entry;
         updateTotals();
       }
