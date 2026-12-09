@@ -6,7 +6,7 @@ body { margin: 0; }
 .brand-mark { display: grid; place-items: center; width: 48px; height: 48px; background: #234d40; color: white; border-radius: 15px; font-size: 28px; }
 .eyebrow { font-size: 10px; letter-spacing: .18em; font-weight: 700; color: #68796e; margin: 0 0 4px; }
 h1 { font-size: 28px; letter-spacing: -.04em; margin: 0; }
-h2 { font-size: 19px; margin: 0 0 24px; letter-spacing: -.02em; }
+h2, #form-heading { font-size: 19px; margin: 0 0 24px; letter-spacing: -.02em; }
 #month-name { margin: 8px 0 20px; font-size: 13px; }
 .total { margin: 0; font-size: clamp(28px, 5vw, 38px); font-weight: 650; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .card { background: #fff; border: 1px solid #e2e8df; border-radius: 20px; padding: 28px; margin-bottom: 20px; box-shadow: 0 4px 20px #233b3503; }
