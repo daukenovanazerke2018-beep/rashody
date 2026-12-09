@@ -108,6 +108,16 @@ footer { margin-top: 24px; }
 .report-copy-fallback { margin-top: 16px; }
 #copy-report { max-width: 100%; }
 #report-copy-text { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 12px; border: 1px solid #d8e0d5; border-radius: 9px; background: #fcfdfb; color: inherit; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; }
+.about { line-height: 1.6; }
+.about h2 { margin-bottom: 16px; }
+.about p { margin: 0 0 16px; }
+.about ul { margin: 0 0 16px; padding-left: 22px; }
+.about li + li { margin-top: 6px; }
+.about-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #2d604a; font-weight: 600; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.about-link:hover { color: #234d40; }
+.about figure { margin: 20px 0 0; max-width: 720px; }
+.about img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.about figcaption { margin-top: 10px; color: #637467; font-size: 13px; }
 @media (max-width: 959px) {
   .page { max-width: 740px; }
   .dashboard { grid-template-columns: minmax(0, 1fr); gap: 16px; }
