@@ -30,6 +30,32 @@
   let saving = false;
   let reportText = "";
 
+  // Показывает приветствие по текущему часу и случайный совет об учёте расходов.
+  function showGreeting() {
+    const hour = new Date().getHours();
+    let greeting = "";
+
+    if (hour < 12) {
+      greeting = "Доброе утро";
+    } else if (hour < 18) {
+      greeting = "Добрый день";
+    } else {
+      greeting = "Добрый вечер";
+    }
+
+    const tips = [
+      "Записывайте траты каждый день.",
+      "Проверяйте остаток бюджета перед покупкой.",
+      "Разделяйте траты по категориям.",
+      "Учитывайте даже небольшие покупки.",
+      "Сравнивайте расходы в конце месяца."
+    ];
+    const tipIndex = Math.floor(Math.random() * tips.length);
+
+    $("greeting").textContent = greeting;
+    $("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
+  }
+
   function localDate(value = new Date()) {
     return `${String(value.getFullYear()).padStart(4, "0")}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
   }
@@ -897,6 +923,7 @@
 
   $("copy-report").addEventListener("click", copyReport);
 
+  showGreeting();
   load();
   date.value = localDate();
   renderCategories();
