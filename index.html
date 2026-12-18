@@ -200,19 +200,23 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="min-w-0">
             <label for="feedback-name" class="mb-2 block text-label font-semibold">Имя</label>
-            <input id="feedback-name" name="name" type="text" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <input id="feedback-name" name="name" type="text" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-describedby="feedback-name-error" aria-invalid="false">
+            <p id="feedback-name-error" class="mb-0 mt-2 text-label leading-relaxed text-error empty:hidden [overflow-wrap:anywhere]" aria-live="polite"></p>
           </div>
           <div class="min-w-0">
             <label for="feedback-email" class="mb-2 block text-label font-semibold">E-mail</label>
-            <input id="feedback-email" name="email" type="email" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <input id="feedback-email" name="email" type="email" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-describedby="feedback-email-error" aria-invalid="false">
+            <p id="feedback-email-error" class="mb-0 mt-2 text-label leading-relaxed text-error empty:hidden [overflow-wrap:anywhere]" aria-live="polite"></p>
           </div>
           <div class="min-w-0">
             <label for="feedback-phone" class="mb-2 block text-label font-semibold">Номер</label>
-            <input id="feedback-phone" name="phone" type="tel" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <input id="feedback-phone" name="phone" type="tel" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-describedby="feedback-phone-error" aria-invalid="false">
+            <p id="feedback-phone-error" class="mb-0 mt-2 text-label leading-relaxed text-error empty:hidden [overflow-wrap:anywhere]" aria-live="polite"></p>
           </div>
           <div class="col-span-full min-w-0">
             <label for="feedback-message" class="mb-2 block text-label font-semibold">Сообщение</label>
-            <textarea id="feedback-message" name="message" rows="4" class="block min-h-12 w-full min-w-0 resize-y rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"></textarea>
+            <textarea id="feedback-message" name="message" rows="4" class="block min-h-12 w-full min-w-0 resize-y rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-describedby="feedback-message-error" aria-invalid="false"></textarea>
+            <p id="feedback-message-error" class="mb-0 mt-2 text-label leading-relaxed text-error empty:hidden [overflow-wrap:anywhere]" aria-live="polite"></p>
           </div>
         </div>
         <button type="submit" class="mt-6 min-h-12 min-w-11 w-full cursor-pointer rounded-xl border border-primary bg-primary px-4 py-2 font-sans text-body font-semibold text-on-primary hover:border-primary-hover hover:bg-primary-hover active:bg-on-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto">Отправить</button>

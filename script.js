@@ -947,11 +947,71 @@
     updateBudgetVisibility();
   });
 
-  // Показывает подтверждение обратной связи и очищает поля формы.
+  // Проверяет обязательное имя, его длину и допустимые символы.
+  function validateFeedbackName(value) {
+    if (value === "") return "Введите имя";
+    if (value.length > 100) return "Имя не должно быть длиннее 100 символов";
+    if (!/^[\p{L} -]+$/u.test(value) || !/\p{L}/u.test(value)) {
+      return "Используйте в имени только буквы, пробелы и дефис";
+    }
+    return "";
+  }
+
+  // Проверяет длину и строение необязательного адреса Email.
+  function validateFeedbackEmail(value) {
+    if (value === "") return "";
+    if (value.length > 254) return "Email не должен быть длиннее 254 символов";
+    if (/\s/u.test(value)) return "Введите Email без пробелов";
+    const parts = value.split("@");
+    if (parts.length !== 2 || parts[0] === "" || parts[1] === "") {
+      return "Введите Email в формате name@example.com";
+    }
+    const domainParts = parts[1].split(".");
+    if (domainParts.length < 2 || domainParts.some((part) => part === "")) {
+      return "Введите Email в формате name@example.com";
+    }
+    return "";
+  }
+
+  // Проверяет символы телефона, количество цифр и начальную семёрку.
+  function validateFeedbackPhone(value) {
+    if (value === "") return "Введите телефон";
+    if (!/^\+?[0-9 ()-]*$/.test(value)) return "Введите телефон цифрами, без букв и лишних знаков";
+    const digits = value.replace(/\D/g, "");
+    if (digits.length > 11) return "Введите не больше 11 цифр телефона";
+    if (digits.length > 0 && !digits.startsWith("7")) return "Начните номер с 7";
+    if (digits.length !== 11) return "Введите телефон полностью: +7 (xxx) xxx xx xx";
+    return "";
+  }
+
+  // Проверяет обязательное сообщение и ограничение его длины.
+  function validateFeedbackMessage(value) {
+    if (value === "") return "Введите сообщение";
+    if (value.length > 300) return "Сообщение не должно быть длиннее 300 символов";
+    return "";
+  }
+
+  // Проверяет все поля и подтверждает обратную связь только без ошибок.
   $("feedback-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    $("feedback-status").textContent = "Спасибо, сообщение получено";
-    $("feedback-form").reset();
+    $("feedback-status").textContent = "";
+    const checks = [
+      [$("feedback-name"), validateFeedbackName],
+      [$("feedback-email"), validateFeedbackEmail],
+      [$("feedback-phone"), validateFeedbackPhone],
+      [$("feedback-message"), validateFeedbackMessage]
+    ];
+    const invalidFields = checks.filter(([input, validate]) => {
+      const message = validate(input.value.trim());
+      fieldError(input, message, input.id + "-error");
+      return message !== "";
+    });
+    if (invalidFields.length > 0) {
+      invalidFields[0][0].focus();
+    } else {
+      $("feedback-status").textContent = "Спасибо, сообщение получено";
+      $("feedback-form").reset();
+    }
   });
 
   $("copy-report").addEventListener("click", copyReport);
