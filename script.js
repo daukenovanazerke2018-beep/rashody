@@ -1053,17 +1053,33 @@
     return "";
   }
 
+  const feedbackChecks = [
+    [$("feedback-name"), validateFeedbackName],
+    [$("feedback-email"), validateFeedbackEmail],
+    [$("feedback-phone"), validateFeedbackPhone],
+    [$("feedback-message"), validateFeedbackMessage]
+  ];
+  let feedbackValidationStarted = false;
+
+  // Обновляет ошибку редактируемого поля и убирает прежнюю благодарность.
+  function updateFeedbackField(event) {
+    $("feedback-status").textContent = "";
+    if (event.isComposing || !feedbackValidationStarted) return;
+    const [input, validate] = feedbackChecks.find(([field]) => field === event.currentTarget);
+    fieldError(input, validate(input.value.trim()), input.id + "-error");
+  }
+
+  feedbackChecks.forEach(([input]) => {
+    input.addEventListener("input", updateFeedbackField);
+    input.addEventListener("compositionend", updateFeedbackField);
+  });
+
   // Проверяет все поля и подтверждает обратную связь только без ошибок.
   $("feedback-form").addEventListener("submit", (event) => {
     event.preventDefault();
     $("feedback-status").textContent = "";
-    const checks = [
-      [$("feedback-name"), validateFeedbackName],
-      [$("feedback-email"), validateFeedbackEmail],
-      [$("feedback-phone"), validateFeedbackPhone],
-      [$("feedback-message"), validateFeedbackMessage]
-    ];
-    const invalidFields = checks.filter(([input, validate]) => {
+    feedbackValidationStarted = true;
+    const invalidFields = feedbackChecks.filter(([input, validate]) => {
       const message = validate(input.value.trim());
       fieldError(input, message, input.id + "-error");
       return message !== "";
@@ -1073,6 +1089,7 @@
     } else {
       $("feedback-status").textContent = "Спасибо, сообщение получено";
       $("feedback-form").reset();
+      feedbackValidationStarted = false;
     }
   });
 
