@@ -96,7 +96,11 @@
     </section>
     <div class="min-w-0 space-y-4 lg:space-y-6">
     <section class="card month-report rounded-md bg-surface-container-lowest p-4 shadow-level-1 min-w-0 sm:p-6 md:p-4 lg:p-6" aria-labelledby="report-heading">
-      <h2 id="report-heading" class="m-0 text-title font-semibold tracking-[-.02em] mb-2">Отчёт за месяц</h2>
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="report-heading" class="m-0 text-title font-semibold tracking-[-.02em]">Отчёт за месяц</h2>
+        <button id="toggle-report" type="button" aria-expanded="true" aria-controls="report-content" class="min-h-12 min-w-11 max-w-full cursor-pointer rounded-xl border border-outline bg-surface-container-lowest px-4 py-2 font-sans text-body font-semibold text-on-surface-variant hover:bg-surface-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Свернуть</button>
+      </div>
+      <div id="report-content">
       <p id="report-month" class="muted mb-2 mt-0 text-label text-on-surface-variant"></p>
       <p class="spent-label m-0 inline text-body font-semibold">Итог:</p>
       <p id="report-total" class="total m-0 inline text-body font-semibold [overflow-wrap:anywhere]" aria-live="polite">0 ₸</p>
@@ -118,6 +122,7 @@
         <label for="report-copy-text" class="mb-2 block text-label font-semibold">Текст отчёта</label>
         <p id="report-copy-help" class="muted text-label text-on-surface-variant">Выделите текст и скопируйте его вручную.</p>
         <textarea id="report-copy-text" rows="10" readonly aria-describedby="report-copy-help" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error resize-y whitespace-pre-wrap [overflow-wrap:anywhere]"></textarea>
+      </div>
       </div>
     </section>
     <section class="card expenses rounded-md bg-surface-container-lowest p-4 shadow-level-1 min-w-0 mb-0 sm:p-6 md:p-4 lg:p-6" aria-labelledby="list-heading">

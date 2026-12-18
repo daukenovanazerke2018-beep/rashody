@@ -66,6 +66,22 @@
     $("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
   }
 
+  // Сворачивает и разворачивает содержимое отчёта за месяц.
+  function toggleReport() {
+    const content = $("report-content");
+    const button = $("toggle-report");
+
+    if (content.hidden) {
+      content.hidden = false;
+      button.textContent = "Свернуть";
+      button.setAttribute("aria-expanded", "true");
+    } else {
+      content.hidden = true;
+      button.textContent = "Развернуть";
+      button.setAttribute("aria-expanded", "false");
+    }
+  }
+
   function localDate(value = new Date()) {
     return `${String(value.getFullYear()).padStart(4, "0")}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
   }
@@ -932,6 +948,7 @@
   });
 
   $("copy-report").addEventListener("click", copyReport);
+  $("toggle-report").addEventListener("click", toggleReport);
   $("next-tip").addEventListener("click", showNextTip);
 
   showGreeting();
