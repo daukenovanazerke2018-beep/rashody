@@ -1,6 +1,14 @@
 "use strict";
 
 (() => {
+  const tips = [
+    "Записывайте траты каждый день.",
+    "Проверяйте остаток бюджета перед покупкой.",
+    "Разделяйте траты по категориям.",
+    "Учитывайте даже небольшие покупки.",
+    "Сравнивайте расходы в конце месяца."
+  ];
+  let tipIndex = 0;
   const STORAGE_KEY = "rashody-v1";
   const DEFAULT_CATEGORIES = ["Еда", "Транспорт", "Дом"];
   const NEW_CATEGORY = "__new__";
@@ -43,16 +51,18 @@
       greeting = "Добрый вечер";
     }
 
-    const tips = [
-      "Записывайте траты каждый день.",
-      "Проверяйте остаток бюджета перед покупкой.",
-      "Разделяйте траты по категориям.",
-      "Учитывайте даже небольшие покупки.",
-      "Сравнивайте расходы в конце месяца."
-    ];
-    const tipIndex = Math.floor(Math.random() * tips.length);
+    tipIndex = Math.floor(Math.random() * tips.length);
 
     $("greeting").textContent = greeting;
+    $("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
+  }
+
+  // Показывает следующий совет и возвращается к первому после последнего.
+  function showNextTip() {
+    tipIndex = tipIndex + 1;
+    if (tipIndex >= tips.length) {
+      tipIndex = 0;
+    }
     $("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
   }
 
@@ -922,6 +932,7 @@
   });
 
   $("copy-report").addEventListener("click", copyReport);
+  $("next-tip").addEventListener("click", showNextTip);
 
   showGreeting();
   load();
