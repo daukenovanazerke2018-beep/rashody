@@ -99,6 +99,23 @@
     return Number.isSafeInteger(result) && (allowZero ? result >= 0 : result > 0) ? result : null;
   }
 
+  // Проверяет сумму обычной траты и возвращает подсказку для неверного ввода.
+  function validateExpenseAmount(value) {
+    const trimmed = value.trim();
+    const number = Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
+    if (trimmed === "") {
+      return "Введите сумму";
+    } else if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed) || Number.isNaN(number) || !Number.isInteger(number)) {
+      return "Введите сумму в целых тенге, например 5 000";
+    } else if (number <= 0) {
+      return "Введите сумму больше 0";
+    } else if (number > 10000000) {
+      return "Введите сумму не больше 10 000 000 ₸";
+    } else {
+      return "";
+    }
+  }
+
   function money(value) {
     return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
   }
@@ -878,7 +895,10 @@
     $("save-status").textContent = "";
     const value = parseAmount(amount.value);
     const allTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
-    const amountMessage = value === null ? "Введите целую сумму больше нуля, например 5 000." : !Number.isSafeInteger(allTotal + value) ? "Сумма слишком велика для точного подсчёта." : "";
+    let amountMessage = validateExpenseAmount(amount.value);
+    if (amountMessage === "" && !Number.isSafeInteger(allTotal + value)) {
+      amountMessage = "Сумма слишком велика для точного подсчёта.";
+    }
     const isNew = category.value === NEW_CATEGORY;
     const enteredName = newCategory.value.trim();
     const existing = isNew ? categories.find((name) => categoryKey(name) === categoryKey(enteredName)) : /^\d+$/.test(category.value) ? categories[Number(category.value)] : undefined;
