@@ -19,6 +19,7 @@
   const newCategory = $("new-category");
   const date = $("date");
   const comment = $("comment");
+  const expenseErrorFields = new Set();
   const from = $("period-from");
   const to = $("period-to");
   let expenses = [];
@@ -111,6 +112,17 @@
       return "Введите сумму больше 0";
     } else if (number > 10000000) {
       return "Введите сумму не больше 10 000 000 ₸";
+    } else if (!Number.isSafeInteger(expenses.reduce((sum, item) => sum + item.amount, 0) + number)) {
+      return "Сумма слишком велика для точного подсчёта.";
+    } else {
+      return "";
+    }
+  }
+
+  // Проверяет длину очищенного комментария обычной траты.
+  function validateExpenseComment(value) {
+    if (value.trim().length > 200) {
+      return "Комментарий не должен быть длиннее 200 символов";
     } else {
       return "";
     }
@@ -722,6 +734,7 @@
     fullName.textContent = truncated ? `Категория: ${activeCategory}` : "";
   }
 
+  // Закрывает форму траты, очищает ошибки и возвращает фокус к кнопке открытия.
   function closeExpense(resetFields = true) {
     $("expense-panel").hidden = true;
     $("open-expense").setAttribute("aria-expanded", "false");
@@ -730,7 +743,8 @@
       date.value = localDate();
     }
     $("new-category-field").hidden = true;
-    [[amount, "amount-error"], [category, "category-error"], [date, "date-error"]].forEach(([input, id]) => fieldError(input, "", id));
+    [[amount, "amount-error"], [category, "category-error"], [date, "date-error"], [comment, "comment-error"]].forEach(([input, id]) => fieldError(input, "", id));
+    expenseErrorFields.clear();
     newCategory.setAttribute("aria-invalid", "false");
     $("open-expense").focus();
   }
@@ -890,15 +904,28 @@
     if (isNew) newCategory.focus();
   });
 
+  // Обновляет только подсказку редактируемого поля, в котором уже была ошибка.
+  function updateExpenseField(event) {
+    const input = event.currentTarget;
+    if (!expenseErrorFields.has(input)) return;
+    if (input === amount) {
+      fieldError(amount, validateExpenseAmount(amount.value), "amount-error");
+    } else if (input === comment) {
+      fieldError(comment, validateExpenseComment(comment.value), "comment-error");
+    }
+  }
+
+  [amount, comment].forEach((input) => {
+    input.addEventListener("input", updateExpenseField);
+    input.addEventListener("compositionend", updateExpenseField);
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     $("save-status").textContent = "";
     const value = parseAmount(amount.value);
-    const allTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
-    let amountMessage = validateExpenseAmount(amount.value);
-    if (amountMessage === "" && !Number.isSafeInteger(allTotal + value)) {
-      amountMessage = "Сумма слишком велика для точного подсчёта.";
-    }
+    const amountMessage = validateExpenseAmount(amount.value);
+    const commentMessage = validateExpenseComment(comment.value);
     const isNew = category.value === NEW_CATEGORY;
     const enteredName = newCategory.value.trim();
     const existing = isNew ? categories.find((name) => categoryKey(name) === categoryKey(enteredName)) : /^\d+$/.test(category.value) ? categories[Number(category.value)] : undefined;
@@ -909,8 +936,11 @@
     fieldError(category, categoryMessage, "category-error");
     newCategory.setAttribute("aria-invalid", String(isNew && Boolean(categoryMessage)));
     fieldError(date, dateMessage, "date-error");
-    if (amountMessage || categoryMessage || dateMessage) {
-      (amountMessage ? amount : categoryMessage ? (isNew ? newCategory : category) : date).focus();
+    fieldError(comment, commentMessage, "comment-error");
+    if (amountMessage) expenseErrorFields.add(amount);
+    if (commentMessage) expenseErrorFields.add(comment);
+    if (amountMessage || categoryMessage || dateMessage || commentMessage) {
+      (amountMessage ? amount : categoryMessage ? (isNew ? newCategory : category) : dateMessage ? date : comment).focus();
       return;
     }
     const nextCategories = isNew && !existing ? [...categories, selected] : [...categories];
