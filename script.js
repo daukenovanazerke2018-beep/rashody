@@ -947,6 +947,13 @@
     updateBudgetVisibility();
   });
 
+  // Показывает подтверждение обратной связи и очищает поля формы.
+  $("feedback-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    $("feedback-status").textContent = "Спасибо, сообщение получено";
+    $("feedback-form").reset();
+  });
+
   $("copy-report").addEventListener("click", copyReport);
   $("toggle-report").addEventListener("click", toggleReport);
   $("next-tip").addEventListener("click", showNextTip);

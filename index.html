@@ -194,6 +194,31 @@
         <figcaption>Учёт трат помогает планировать бюджет.</figcaption>
       </figure>
     </section>
+    <section class="mt-6 rounded-md bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading" class="m-0 mb-4 text-title font-semibold tracking-[-.02em]">Обратная связь</h2>
+      <form id="feedback-form" novalidate>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="feedback-name" class="mb-2 block text-label font-semibold">Имя</label>
+            <input id="feedback-name" name="name" type="text" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          </div>
+          <div class="min-w-0">
+            <label for="feedback-email" class="mb-2 block text-label font-semibold">E-mail</label>
+            <input id="feedback-email" name="email" type="email" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          </div>
+          <div class="min-w-0">
+            <label for="feedback-phone" class="mb-2 block text-label font-semibold">Номер</label>
+            <input id="feedback-phone" name="phone" type="tel" class="block min-h-12 w-full min-w-0 rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          </div>
+          <div class="col-span-full min-w-0">
+            <label for="feedback-message" class="mb-2 block text-label font-semibold">Сообщение</label>
+            <textarea id="feedback-message" name="message" rows="4" class="block min-h-12 w-full min-w-0 resize-y rounded-sm border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="mt-6 min-h-12 min-w-11 w-full cursor-pointer rounded-xl border border-primary bg-primary px-4 py-2 font-sans text-body font-semibold text-on-primary hover:border-primary-hover hover:bg-primary-hover active:bg-on-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto">Отправить</button>
+      </form>
+      <p id="feedback-status" class="mb-0 mt-4 text-body text-primary empty:hidden" role="status"></p>
+    </section>
     <footer class="mt-6 pb-4 pt-2 text-center text-label text-on-surface-variant">Данные сохраняются только в этом браузере</footer>
   </main>
 </body>
