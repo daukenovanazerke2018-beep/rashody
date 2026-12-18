@@ -957,9 +957,9 @@
     return "";
   }
 
-  // Проверяет длину и строение необязательного адреса Email.
+  // Проверяет обязательный адрес Email, его длину и строение.
   function validateFeedbackEmail(value) {
-    if (value === "") return "";
+    if (value === "") return "Введите Email";
     if (value.length > 254) return "Email не должен быть длиннее 254 символов";
     if (/\s/u.test(value)) return "Введите Email без пробелов";
     const parts = value.split("@");
@@ -983,6 +983,68 @@
     if (digits.length !== 11) return "Введите телефон полностью: +7 (xxx) xxx xx xx";
     return "";
   }
+
+  // Добавляет маску только к допустимой последовательности цифр телефона.
+  function formatFeedbackPhone(value) {
+    const trimmed = value.trim();
+    if (!/^\+?[0-9 ()-]*$/.test(trimmed)) return value;
+    const digits = trimmed.replace(/\D/g, "");
+    if (digits === "") return value;
+    if (!digits.startsWith("7") || digits.length > 11) return value;
+    let formatted = "+7";
+    if (digits.length > 1) formatted += " (" + digits.slice(1, 4);
+    if (digits.length > 4) formatted += ") " + digits.slice(4, 7);
+    if (digits.length > 7) formatted += " " + digits.slice(7, 9);
+    if (digits.length > 9) formatted += " " + digits.slice(9, 11);
+    return formatted;
+  }
+
+  // Находит положение курсора по числу предшествующих цифр телефона.
+  function feedbackPhoneCursor(value, digitCount) {
+    if (digitCount === 0) return value.startsWith("+") ? 1 : 0;
+    let seen = 0;
+    for (let index = 0; index < value.length; index++) {
+      if (/[0-9]/.test(value[index])) seen++;
+      if (seen === digitCount) return index + 1;
+    }
+    return value.length;
+  }
+
+  // Обновляет маску после ввода и сохраняет курсор возле изменённой цифры.
+  function updateFeedbackPhoneMask(event) {
+    if (event.isComposing) return;
+    const input = event.currentTarget;
+    const original = input.value;
+    const formatted = formatFeedbackPhone(original);
+    if (original === formatted) return;
+    const startDigits = original.slice(0, input.selectionStart).replace(/\D/g, "").length;
+    const endDigits = original.slice(0, input.selectionEnd).replace(/\D/g, "").length;
+    const direction = input.selectionDirection;
+    input.value = formatted;
+    input.setSelectionRange(feedbackPhoneCursor(formatted, startDigits), feedbackPhoneCursor(formatted, endDigits), direction);
+  }
+
+  // Направляет удаление через разделители маски на соседнюю цифру.
+  function prepareFeedbackPhoneDeletion(event) {
+    const input = event.currentTarget;
+    if (event.isComposing || input.selectionStart !== input.selectionEnd) return;
+    const value = input.value;
+    if (value === "" || value !== formatFeedbackPhone(value) || !/^\+7[0-9 ()]*$/.test(value)) return;
+    const cursor = input.selectionStart;
+    if (event.inputType === "deleteContentBackward" && cursor > 0 && !/[0-9]/.test(value[cursor - 1])) {
+      let index = cursor - 1;
+      while (index >= 0 && !/[0-9]/.test(value[index])) index--;
+      if (index >= 0) input.setSelectionRange(index, index + 1);
+    } else if (event.inputType === "deleteContentForward" && cursor < value.length && !/[0-9]/.test(value[cursor])) {
+      let index = cursor;
+      while (index < value.length && !/[0-9]/.test(value[index])) index++;
+      if (index < value.length) input.setSelectionRange(index, index + 1);
+    }
+  }
+
+  $("feedback-phone").addEventListener("beforeinput", prepareFeedbackPhoneDeletion);
+  $("feedback-phone").addEventListener("input", updateFeedbackPhoneMask);
+  $("feedback-phone").addEventListener("compositionend", updateFeedbackPhoneMask);
 
   // Проверяет обязательное сообщение и ограничение его длины.
   function validateFeedbackMessage(value) {
