@@ -119,10 +119,13 @@
     }
   }
 
-  // Проверяет длину очищенного комментария обычной траты.
+  // Проверяет длину комментария и запрещает текст только из цифр.
   function validateExpenseComment(value) {
-    if (value.trim().length > 200) {
+    const trimmed = value.trim();
+    if (trimmed.length > 200) {
       return "Комментарий не должен быть длиннее 200 символов";
+    } else if (/^[0-9]+$/.test(trimmed)) {
+      return "Комментарий не должен состоять только из цифр";
     } else {
       return "";
     }
@@ -1096,10 +1099,11 @@
   $("feedback-phone").addEventListener("input", updateFeedbackPhoneMask);
   $("feedback-phone").addEventListener("compositionend", updateFeedbackPhoneMask);
 
-  // Проверяет обязательное сообщение и ограничение его длины.
+  // Проверяет обязательность и длину сообщения, запрещает текст только из цифр.
   function validateFeedbackMessage(value) {
     if (value === "") return "Введите сообщение";
     if (value.length > 300) return "Сообщение не должно быть длиннее 300 символов";
+    if (/^[0-9]+$/.test(value)) return "Сообщение не должно состоять только из цифр";
     return "";
   }
 
